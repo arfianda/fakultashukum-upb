@@ -18,6 +18,7 @@ import {
 import { FacultyItem } from "@/data/initialData";
 import { createFacultySlug } from "@/lib/dataService";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { LeadershipArchive } from "@/components/LeadershipArchive";
 
 interface DosenListingClientProps {
   initialFaculty: FacultyItem[];
@@ -334,7 +335,7 @@ function DosenListingInner({
                   className="bg-white border border-[#E2D9C8] rounded-2xl overflow-hidden shadow-xs hover:border-[#710912]/40 hover:shadow-[0_12px_28px_rgba(113,9,18,0.07)] transition-all flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="relative w-full aspect-[4/5] bg-[#FAF7F2] border-b border-[#E2D9C8] overflow-hidden">
+                    <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E2D9C8] overflow-hidden">
                       <Image
                         src={f.profileImage || "/images/jajaran/dekan-fh.jpg"}
                         alt={displayHeading}
@@ -424,6 +425,11 @@ function DosenListingInner({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
+        )}
+
+        {/* Arsip Periode Kepengurusan Sebelumnya saat tab Struktural aktif */}
+        {activeCategory === "struktural" && !searchQuery.trim() && !fieldFilter && (
+          <LeadershipArchive />
         )}
       </div>
     </div>

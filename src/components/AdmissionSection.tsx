@@ -46,7 +46,7 @@ export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => 
   ];
 
   return (
-    <section id="pendaftaran" className="bg-white border-t border-[#E2D9C8] py-16 lg:py-24" aria-label="Pendaftaran dan Beasiswa">
+    <section id="pendaftaran" className="bg-white border-t border-[#E2D9C8] py-16 lg:py-20" aria-label="Pendaftaran dan Beasiswa">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header with UPB Architectural Motif */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-[#E2D9C8]">

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 
 export function UpbAreasOfStudy({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
@@ -76,83 +77,84 @@ export function UpbAreasOfStudy({ onOpenAdmission }: { onOpenAdmission?: () => v
   return (
     <section
       id="konsentrasi"
-      className="relative bg-gradient-to-b from-[#48060B] via-[#362822] to-[#1F1612] text-white py-16 lg:py-24 overflow-hidden"
+      className="relative bg-white text-[#181A18] py-16 lg:py-20 border-t border-b border-[#E4E1DB]"
       aria-label="Bidang Peminatan dan Konsentrasi Studi Hukum"
     >
-      {/* Subtle architectural Dotted Matrix Backdrop Texture */}
-      <div className="absolute inset-0 dotted-matrix-bg opacity-15 pointer-events-none" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Unipix-inspired Asymmetric Split: Left Intro + Right 2x2 Photo Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Left Column: Editorial Heading, Subtitle & Crimson Pill CTA */}
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#890C25] font-bold mb-2">
+                <span className="w-2 h-2 rounded-full bg-[#890C25]" />
+                <span>BIDANG KONSENTRASI AKADEMIK</span>
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] text-[#181A18] font-medium tracking-tight leading-[1.15]">
+                Bidang Peminatan &amp; Konsentrasi
+              </h2>
+            </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* UPB Section Header: Centered serif title with right action link */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pb-6 mb-12 border-b border-white/20 gap-4">
-          <div className="text-center sm:text-left">
-            <span className="text-[10px] uppercase tracking-widest text-[#EFE5D2] font-bold block mb-1">
-              BIDANG KONSENTRASI AKADEMIK
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-white font-normal tracking-tight">
-              Bidang Peminatan &amp; Konsentrasi
-            </h2>
+            <p className="text-sm sm:text-base text-[#544942] leading-relaxed font-light">
+              Empat rumpun konsentrasi keilmuan hukum yang dirancang untuk membekali mahasiswa Program Sarjana Hukum dengan kedalaman doktrin dan kemahiran praktik sesuai kebutuhan profesi hukum modern.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/akademik/peminatan"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md hover:shadow-lg group"
+              >
+                <span>Semua Konsentrasi</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+
+              <Link
+                href="/akademik/kurikulum"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-[#E4E1DB] hover:border-[#890C25] text-[#181A18] hover:text-[#890C25] text-xs font-bold uppercase tracking-wider transition-colors"
+              >
+                <span>Kurikulum Lengkap</span>
+              </Link>
+            </div>
           </div>
 
-          <a
-            href="#akademik"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-white hover:text-[#EFE5D2] group transition-colors"
-          >
-            <span>Semua Konsentrasi</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-[#EFE5D2]" />
-          </a>
-        </div>
+          {/* Right Column: 2x2 Photographic Grid */}
+          <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-6">
+              {areas.map((area) => (
+                <div
+                  key={area.id}
+                  onClick={() => setActiveArea(area)}
+                  className="relative aspect-[4/3] sm:aspect-[5/4] overflow-hidden group cursor-pointer border border-[#E4E1DB] hover:border-[#890C25]/60 transition-all duration-300 shadow-sm hover:shadow-xl rounded-2xl isolate"
+                >
+                  <Image
+                    src={area.image}
+                    alt={area.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 35vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
 
-        {/* 4 Photographic Cards with modern symmetric rounded shape and refined glass border */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 mb-12">
-          {areas.map((area) => (
-            <div
-              key={area.id}
-              onClick={() => setActiveArea(area)}
-              className="relative aspect-[3/4] sm:aspect-[4/5] overflow-hidden group cursor-pointer border border-white/15 hover:border-white/45 transition-all duration-500 shadow-xl hover:shadow-2xl hover:shadow-black/50 hover:-translate-y-1.5 rounded-2xl sm:rounded-3xl isolate"
-            >
-              {/* Image with zoom on hover */}
-              <Image
-                src={area.image}
-                alt={area.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-              />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#181A18]/95 via-[#181A18]/45 to-[#181A18]/15 group-hover:from-[#890C25]/95 group-hover:via-[#181A18]/50 transition-colors duration-500" />
 
-              {/* Velvet Vignette & Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/20 group-hover:from-[#710912]/95 group-hover:via-black/50 transition-colors duration-500" />
+                  <div className="absolute top-3.5 left-3.5">
+                    <span className="text-[9px] uppercase tracking-widest font-bold px-2.5 py-1 bg-[#181A18]/70 text-[#EFE5D2] border border-white/15 backdrop-blur-xs rounded-full">
+                      {area.subtitle}
+                    </span>
+                  </div>
 
-              {/* Subtitle pill at top */}
-              <div className="absolute top-4 left-4">
-                <span className="text-[9px] uppercase tracking-widest font-bold px-3 py-1 bg-black/60 text-[#EFE5D2] border border-white/10 backdrop-blur-xs rounded-full">
-                  {area.subtitle}
-                </span>
-              </div>
-
-              {/* Title anchored at bottom */}
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7 flex flex-col justify-end">
-                <h3 className="font-serif text-xl sm:text-2xl text-white font-normal leading-snug group-hover:text-[#EFE5D2] transition-colors mb-2">
-                  {area.title}
-                </h3>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EFE5D2] group-hover:text-white transition-colors">
-                  <span>Lihat Mata Kuliah &amp; Karir</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </div>
+                  <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end">
+                    <h3 className="font-serif text-lg sm:text-xl text-white font-medium leading-snug group-hover:text-[#EFE5D2] transition-colors mb-1.5">
+                      {area.title}
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EFE5D2] group-hover:text-white transition-colors">
+                      <span>Lihat Mata Kuliah &amp; Karir</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-
-        {/* Center Action Button (Pill shape) */}
-        <div className="text-center">
-          <a
-            href="#akademik"
-            className="inline-flex items-center gap-2 px-8 py-3.5 border border-white/70 hover:border-white text-white hover:bg-white/10 text-xs font-bold uppercase tracking-widest transition-all rounded-full"
-          >
-            <span>JELAJAHI KURIKULUM &amp; KONSENTRASI LENGKAP</span>
-            <ArrowRight className="w-4 h-4 text-[#EFE5D2]" />
-          </a>
+          </div>
         </div>
       </div>
 

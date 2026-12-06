@@ -6,13 +6,9 @@ import { UpbNewsSection } from "@/components/UpbNewsSection";
 import { UpbEventsSection } from "@/components/UpbEventsSection";
 import { UpbAreasOfStudy } from "@/components/UpbAreasOfStudy";
 import { UpbThreeFeatures } from "@/components/UpbThreeFeatures";
-import { UpbStudentSpotlight } from "@/components/UpbStudentSpotlight";
 import { DeanCreed } from "@/components/DeanCreed";
-import { HistorySection } from "@/components/HistorySection";
-import { CurriculumSection } from "@/components/CurriculumSection";
-import { FacultyDirectory } from "@/components/FacultyDirectory";
-import { AlumniSection } from "@/components/AlumniSection";
-import { AdmissionSection } from "@/components/AdmissionSection";
+import { HomeLeadershipTeaser } from "@/components/HomeLeadershipTeaser";
+import { HomeAdmissionCta } from "@/components/HomeAdmissionCta";
 import { UpbConnectWithUs } from "@/components/UpbConnectWithUs";
 import { PostItem, EventItem, FacultyItem } from "@/data/initialData";
 import { useAdmission } from "@/context/AdmissionContext";
@@ -30,44 +26,30 @@ export function HomeClient({
 
   return (
     <>
-      {/* 1. Hero: Monumental architectural poster with bottom-left content box */}
+      {/* 1. Hero: Monumental architectural poster */}
       <Hero onOpenAdmission={openAdmission} />
 
-      {/* 2. UPB Editorial News Section: 1 Lead featured story + 4 horizontal thumbnail stories */}
-      <UpbNewsSection posts={posts} />
+      {/* 2. Warta & Berita Fakultas (bg #FFFFFF) */}
+      <UpbNewsSection posts={posts} className="bg-white" />
 
-      {/* 3. UPB Editorial Events Section: 3x2 grid of 6 academic events with prominent date blocks */}
-      <UpbEventsSection events={events} />
+      {/* 3. Agenda Terdekat - 1 baris 3 item (bg #F6F5F2) */}
+      <UpbEventsSection events={events} limit={3} className="bg-[#F6F5F2]" />
 
-      {/* 4. UPB Editorial Explore Areas of Study: Full-width deep academic banner with 3 large photographic cards */}
+      {/* 4. Bidang Peminatan & Konsentrasi (bg #FFFFFF) */}
       <UpbAreasOfStudy onOpenAdmission={openAdmission} />
 
-      {/* 5. UPB Editorial Three Feature Cards: Virtual Tour, Faculty, Centers & Programs with dotted pattern */}
-      <UpbThreeFeatures onOpenAdmission={openAdmission} />
+      {/* 5. Sorotan Fasilitas, Dosen & Pusat Studi (bg #F6F5F2) */}
+      <UpbThreeFeatures onOpenAdmission={openAdmission} className="bg-[#F6F5F2]" />
 
-      {/* 6. UPB Editorial Student Voices Spotlight: 2 video cards with circular play buttons */}
-      <UpbStudentSpotlight />
+      {/* 6. Kutipan Editorial & Integritas Akademik (bg #FFFFFF) */}
+      <DeanCreed className="bg-white" />
 
-      {/* 7. Academic Integrity & Dean's Statement */}
-      <DeanCreed />
+      {/* 7. Jajaran Pimpinan Fakultas - Teaser 1 baris (bg #F6F5F2) */}
+      <HomeLeadershipTeaser faculty={faculty} className="bg-[#F6F5F2]" />
 
-      {/* 7b. Sejarah Berdirinya Fakultas Hukum */}
-      <HistorySection />
-
-      {/* 8. Detailed Curriculum & Concentrations (4 Concentrations + Degree Tracks S.H. & PKPA) */}
-      <CurriculumSection onOpenAdmission={openAdmission} />
-
-      {/* 9. Faculty Directory: Full dossier of professors and scholars */}
-      <FacultyDirectory facultyList={faculty} />
-
-      {/* 10. Alumni Careers & Graduate Placement */}
-      <AlumniSection />
-
-      {/* 11. Admission & Scholarships Section */}
-      <AdmissionSection onOpenAdmission={openAdmission} />
-
-      {/* 12. Connect With Us: Campus community & social spotlight */}
-      <UpbConnectWithUs />
+      {/* 8. Banner CTA Pendaftaran + Strip Komunitas Kampus sebelum Footer */}
+      <HomeAdmissionCta onOpenAdmission={openAdmission} />
+      <UpbConnectWithUs className="bg-[#F6F5F2]" />
     </>
   );
 }

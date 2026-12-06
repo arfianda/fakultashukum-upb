@@ -2,9 +2,16 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
 
-export function UpbThreeFeatures({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
+export function UpbThreeFeatures({
+  onOpenAdmission,
+  className = "",
+}: {
+  onOpenAdmission?: () => void;
+  className?: string;
+}) {
   const [modalType, setModalType] = useState<"tour" | "centers" | null>(null);
 
   const features = [
@@ -22,7 +29,7 @@ export function UpbThreeFeatures({ onOpenAdmission }: { onOpenAdmission?: () => 
       desc: "Belajar langsung dari para Hakim Agung, Dewan Guru Besar, dan praktisi advokat terkemuka yang aktif membentuk yurisprudensi dan arah kebijakan hukum nasional.",
       image: "/images/feature-faculty-team.jpg",
       actionText: "DIREKTORI DOSEN",
-      href: "#fakultas",
+      href: "/dosen",
     },
     {
       id: "centers",
@@ -35,7 +42,12 @@ export function UpbThreeFeatures({ onOpenAdmission }: { onOpenAdmission?: () => 
   ];
 
   return (
-    <section id="fasilitas" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative" aria-label="Sorotan Kampus dan Program">
+    <section
+      id="fasilitas"
+      className={`py-16 lg:py-20 relative ${className}`}
+      aria-label="Sorotan Kampus dan Program"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
       {/* Scroll anchor targets for legacy and secondary navigation */}
       <div id="pusat-studi" className="absolute -top-24 left-0 pointer-events-none" aria-hidden="true" />
       <div id="laboratorium" className="absolute -top-24 left-0 pointer-events-none" aria-hidden="true" />
@@ -73,13 +85,13 @@ export function UpbThreeFeatures({ onOpenAdmission }: { onOpenAdmission?: () => 
             {/* Solid Dark Maroon Button (Direct match to Desain Referensi) */}
             <div>
               {item.href ? (
-                <a
+                <Link
                   href={item.href}
                   className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 bg-[#710912] hover:bg-[#48060B] text-white text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   <span>{item.actionText}</span>
                   <ChevronRight className="w-4 h-4 ml-1 text-[#EFE5D2]" />
-                </a>
+                </Link>
               ) : (
                 <button
                   onClick={item.onClick}
@@ -169,6 +181,7 @@ export function UpbThreeFeatures({ onOpenAdmission }: { onOpenAdmission?: () => 
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Newsreader, Inter } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { AdmissionProvider } from "@/context/AdmissionContext";
 import { RootShell } from "@/components/layout/RootShell";
 
-const newsreader = Newsreader({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-newsreader",
+  variable: "--font-playfair",
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
@@ -52,8 +52,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${newsreader.variable} ${inter.variable} scroll-smooth`}>
-      <body className="min-h-screen flex flex-col font-sans bg-[#FAF7F2] text-[#0D0D0D] antialiased">
+    <html lang="id" className={`${playfair.variable} ${inter.variable} scroll-smooth`}>
+      <body className="min-h-screen flex flex-col font-sans bg-[#F6F5F2] text-[#181A18] antialiased">
         <AdmissionProvider>
           <RootShell>{children}</RootShell>
         </AdmissionProvider>

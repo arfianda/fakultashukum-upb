@@ -7,14 +7,25 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Calendar, Clock, X } from "lucide-react";
 import { PostItem } from "@/data/initialData";
 
-export function UpbNewsSection({ posts }: { posts: PostItem[] }) {
+export function UpbNewsSection({
+  posts,
+  className = "bg-white",
+}: {
+  posts: PostItem[];
+  className?: string;
+}) {
   const [selectedPost, setSelectedPost] = useState<PostItem | null>(null);
 
   const leadPost = posts[0] || null;
   const secondaryPosts = posts.slice(1, 5);
 
   return (
-    <section id="berita" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20" aria-label="Warta dan Berita Fakultas Hukum">
+    <section
+      id="berita"
+      className={`py-16 lg:py-20 ${className}`}
+      aria-label="Warta dan Berita Fakultas Hukum"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Fakultas Hukum UPB Signature Section Header with Vertical Dotted Matrix Accent */}
       <div className="flex items-center justify-between pb-6 mb-10 border-b border-[#E2D9C8]">
         <div className="flex items-center gap-3">
@@ -88,7 +99,7 @@ export function UpbNewsSection({ posts }: { posts: PostItem[] }) {
         )}
 
         {/* Right Column (List of 4 Compact Horizontal News Stories) */}
-        <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-start gap-6">
           {secondaryPosts.map((post, idx) => (
             <motion.article
               key={post.id || idx}
@@ -203,6 +214,7 @@ export function UpbNewsSection({ posts }: { posts: PostItem[] }) {
           </div>
         )}
       </AnimatePresence>
+      </div>
     </section>
   );
 }

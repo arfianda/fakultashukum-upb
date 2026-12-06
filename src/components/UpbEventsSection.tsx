@@ -6,7 +6,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, MapPin, Clock, User, X, CheckCircle } from "lucide-react";
 import { EventItem } from "@/data/initialData";
 
-export function UpbEventsSection({ events }: { events: EventItem[] }) {
+export function UpbEventsSection({
+  events,
+  limit = 6,
+  className = "",
+}: {
+  events: EventItem[];
+  limit?: number;
+  className?: string;
+}) {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [registered, setRegistered] = useState(false);
 
@@ -35,10 +43,15 @@ export function UpbEventsSection({ events }: { events: EventItem[] }) {
     return { day: "28", month: "OKT" };
   };
 
-  const displayEvents = events.slice(0, 6);
+  const displayEvents = events.slice(0, limit);
 
   return (
-    <section id="agenda" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 border-t border-[#E2D9C8]" aria-label="Agenda Seminar dan Kegiatan Akademik">
+    <section
+      id="agenda"
+      className={`border-t border-[#E2D9C8] py-16 lg:py-20 ${className}`}
+      aria-label="Agenda Seminar dan Kegiatan Akademik"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Fakultas Hukum UPB Signature Header with Top Dotted Matrix Pattern */}
       <div className="flex items-center justify-between pb-6 mb-10 border-b border-[#E2D9C8]">
         <div className="relative">
@@ -59,8 +72,16 @@ export function UpbEventsSection({ events }: { events: EventItem[] }) {
         </Link>
       </div>
 
-      {/* UPB 3-Column x 2-Row Events Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      {/* UPB Responsive Events Grid */}
+      <div
+        className={`grid gap-x-8 gap-y-10 ${
+          displayEvents.length === 1
+            ? "grid-cols-1 max-w-xl"
+            : displayEvents.length === 2
+            ? "grid-cols-1 md:grid-cols-2"
+            : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+        }`}
+      >
         {displayEvents.map((evt, idx) => {
           const { day, month } = parseEventDate(evt.eventDate);
           return (
@@ -183,6 +204,7 @@ export function UpbEventsSection({ events }: { events: EventItem[] }) {
           </div>
         )}
       </AnimatePresence>
+      </div>
     </section>
   );
 }

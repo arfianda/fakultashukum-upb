@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   User,
@@ -29,7 +29,16 @@ import { AudiencePortalModal, AudienceType } from "@/components/AudiencePortalMo
 import { LoginPortalModal } from "@/components/LoginPortalModal";
 
 export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
+  return (
+    <Suspense fallback={null}>
+      <NavbarInner onOpenAdmission={onOpenAdmission} />
+    </Suspense>
+  );
+}
+
+function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -386,7 +395,21 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
   // Helper to determine if a route is active
   const isRouteActive = (href: string) => {
     if (href === "/") return pathname === "/";
-    return pathname.startsWith(href);
+    return pathname === href || pathname.startsWith(href + "/");
+  };
+
+  // Helper to determine if a sub-link (including ?kategori=...) is active
+  const isSubLinkActive = (href: string) => {
+    if (!href || href.startsWith("http")) return false;
+    const [basePath, queryString] = href.split("?");
+    if (queryString) {
+      const targetParams = new URLSearchParams(queryString);
+      const targetKategori = targetParams.get("kategori");
+      if (targetKategori) {
+        return pathname === basePath && searchParams.get("kategori") === targetKategori;
+      }
+    }
+    return pathname === basePath || pathname.startsWith(basePath + "/");
   };
 
   return (
@@ -409,7 +432,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
           <Link
             href="/"
             onClick={handleBrandClick}
-            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912] rounded-full shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] rounded-full shrink-0 cursor-pointer"
             aria-label="Kembali ke Beranda Fakultas Hukum UPB"
           >
             <div
@@ -429,7 +452,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
 
             <div className="flex flex-col">
               <span
-                className={`font-serif font-bold text-[#710912] group-hover:text-[#48060B] tracking-[-0.01em] transition-all duration-250 leading-tight ${
+                className={`font-serif font-bold text-[#890C25] group-hover:text-[#6B081B] tracking-[-0.01em] transition-all duration-250 leading-tight ${
                   isScrolled
                     ? "text-base sm:text-lg xl:text-[20px]"
                     : "text-[17px] sm:text-[19px] xl:text-[22px]"
@@ -465,12 +488,12 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                       setActiveMenu(isOpen ? null : item.key);
                     }}
                     onFocus={() => handleOpenMenu(item.key)}
-                    className={`font-sans font-medium text-[12px] xl:text-[13px] px-2.5 xl:px-3 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912] cursor-pointer ${
+                    className={`font-sans font-medium text-[12px] xl:text-[13px] px-2.5 xl:px-3 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer ${
                       isOpen
-                        ? "bg-[#710912]/10 text-[#710912]"
+                        ? "bg-[#890C25]/10 text-[#890C25]"
                         : isCurrent
-                        ? "bg-[#710912] text-white font-semibold shadow-xs"
-                        : "text-[#0D0D0D] hover:text-[#710912] hover:bg-[#710912]/[0.06]"
+                        ? "bg-[#890C25] text-white font-semibold shadow-xs"
+                        : "text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#890C25]/[0.06]"
                     }`}
                     aria-expanded={isOpen}
                     aria-haspopup="true"
@@ -478,7 +501,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                     <span>{item.label}</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#710912]" : isCurrent ? "text-white/80" : "text-[#544942]"
+                        isOpen ? "rotate-180 text-[#890C25]" : isCurrent ? "text-white/80" : "text-[#544942]"
                       }`}
                     />
                   </button>
@@ -498,81 +521,90 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                         >
                           <div className="bg-white rounded-2xl shadow-[0_14px_38px_rgba(0,0,0,0.13),0_2px_8px_rgba(0,0,0,0.04)] border border-[#E2D9C8] p-2.5">
                             <div className="px-3 py-1.5 border-b border-[#F4ECE1] mb-1.5 flex items-center justify-between">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#710912]">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#890C25]">
                                 Direktori Fakultas Hukum
                               </span>
                               <Link
                                 href="/dosen"
                                 onClick={handleCloseMenuImmediate}
-                                className="text-[10px] font-semibold text-[#544942] hover:text-[#710912] transition-colors"
+                                className="text-[10px] font-semibold text-[#544942] hover:text-[#890C25] transition-colors"
                               >
                                 Lihat Semua &rarr;
                               </Link>
                             </div>
 
                             <div className="space-y-1">
-                              <Link
-                                href="/dosen?kategori=struktural"
-                                onClick={handleCloseMenuImmediate}
-                                className="w-full text-left p-3 rounded-xl hover:bg-[#FAF7F2] border border-transparent hover:border-[#E2D9C8] group transition-all flex items-start gap-3 cursor-pointer"
-                              >
-                                <div className="w-9 h-9 rounded-xl bg-[#710912]/10 text-[#710912] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#710912] group-hover:text-white transition-colors">
-                                  <Landmark className="w-4 h-4" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-[13px] font-bold text-[#0D0D0D] group-hover:text-[#710912] transition-colors">
-                                      Struktural Hukum
-                                    </span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                                  </div>
-                                  <p className="text-[11px] text-[#544942] mt-0.5 leading-snug">
-                                    Pimpinan Fakultas, Dekanat, dan Ketua Program Studi Ilmu Hukum.
-                                  </p>
-                                </div>
-                              </Link>
-
-                              <Link
-                                href="/dosen?kategori=dosen"
-                                onClick={handleCloseMenuImmediate}
-                                className="w-full text-left p-3 rounded-xl hover:bg-[#FAF7F2] border border-transparent hover:border-[#E2D9C8] group transition-all flex items-start gap-3 cursor-pointer"
-                              >
-                                <div className="w-9 h-9 rounded-xl bg-[#710912]/10 text-[#710912] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#710912] group-hover:text-white transition-colors">
-                                  <GraduationCap className="w-4 h-4" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-[13px] font-bold text-[#0D0D0D] group-hover:text-[#710912] transition-colors">
-                                      Dosen Fakultas Hukum
-                                    </span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                                  </div>
-                                  <p className="text-[11px] text-[#544942] mt-0.5 leading-snug">
-                                    Dewan Guru Besar, dosen tetap, dan pengajar akademik Ilmu Hukum.
-                                  </p>
-                                </div>
-                              </Link>
-
-                              <Link
-                                href="/dosen?kategori=staf"
-                                onClick={handleCloseMenuImmediate}
-                                className="w-full text-left p-3 rounded-xl hover:bg-[#FAF7F2] border border-transparent hover:border-[#E2D9C8] group transition-all flex items-start gap-3 cursor-pointer"
-                              >
-                                <div className="w-9 h-9 rounded-xl bg-[#710912]/10 text-[#710912] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#710912] group-hover:text-white transition-colors">
-                                  <Building2 className="w-4 h-4" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-[13px] font-bold text-[#0D0D0D] group-hover:text-[#710912] transition-colors">
-                                      Staf &amp; Admin Fakultas
-                                    </span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                                  </div>
-                                  <p className="text-[11px] text-[#544942] mt-0.5 leading-snug">
-                                    Sekretariat dekanat, admin fakultas, dan tenaga kependidikan.
-                                  </p>
-                                </div>
-                              </Link>
+                              {[
+                                {
+                                  href: "/dosen?kategori=struktural",
+                                  label: "Struktural Hukum",
+                                  desc: "Pimpinan Fakultas, Dekanat, dan Ketua Program Studi Ilmu Hukum.",
+                                  icon: Landmark,
+                                },
+                                {
+                                  href: "/dosen?kategori=dosen",
+                                  label: "Dosen Fakultas Hukum",
+                                  desc: "Dewan Guru Besar, dosen tetap, dan pengajar akademik Ilmu Hukum.",
+                                  icon: GraduationCap,
+                                },
+                                {
+                                  href: "/dosen?kategori=staf",
+                                  label: "Staf & Admin Fakultas",
+                                  desc: "Sekretariat dekanat, admin fakultas, dan tenaga kependidikan.",
+                                  icon: Building2,
+                                },
+                              ].map((subItem) => {
+                                const SubIcon = subItem.icon;
+                                const isSubActive = isSubLinkActive(subItem.href);
+                                return (
+                                  <Link
+                                    key={subItem.href}
+                                    href={subItem.href}
+                                    onClick={handleCloseMenuImmediate}
+                                    className={`w-full text-left p-3 rounded-lg border group transition-all flex items-start gap-3 cursor-pointer ${
+                                      isSubActive
+                                        ? "bg-[#890C25]/8 border-[#890C25]/20"
+                                        : "hover:bg-[#FAF7F2] border-transparent hover:border-[#E2D9C8]"
+                                    }`}
+                                  >
+                                    <div
+                                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                                        isSubActive
+                                          ? "bg-[#890C25] text-white"
+                                          : "bg-[#890C25]/10 text-[#890C25] group-hover:bg-[#890C25] group-hover:text-white"
+                                      }`}
+                                    >
+                                      <SubIcon className="w-4 h-4" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span
+                                          className={`text-[13px] inline-flex items-center gap-1.5 transition-colors ${
+                                            isSubActive
+                                              ? "text-[#890C25] font-semibold"
+                                              : "font-bold text-[#0D0D0D] group-hover:text-[#890C25]"
+                                          }`}
+                                        >
+                                          {isSubActive && (
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#890C25] shrink-0" />
+                                          )}
+                                          <span>{subItem.label}</span>
+                                        </span>
+                                        <ChevronRight
+                                          className={`w-3.5 h-3.5 transition-all shrink-0 ${
+                                            isSubActive
+                                              ? "text-[#890C25] opacity-100"
+                                              : "text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5"
+                                          }`}
+                                        />
+                                      </div>
+                                      <p className="text-[11px] text-[#544942] mt-0.5 leading-snug">
+                                        {subItem.desc}
+                                      </p>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
                             </div>
                           </div>
                         </motion.div>
@@ -595,10 +627,10 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                   setActiveMenu(activeMenu === "more" ? null : "more");
                 }}
                 onFocus={() => handleOpenMenu("more")}
-                className={`font-sans font-medium text-[12px] xl:text-[13px] px-2.5 xl:px-3 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912] cursor-pointer ${
+                className={`font-sans font-medium text-[12px] xl:text-[13px] px-2.5 xl:px-3 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer ${
                   activeMenu === "more"
-                    ? "bg-[#710912]/10 text-[#710912]"
-                    : "text-[#0D0D0D] hover:text-[#710912] hover:bg-[#710912]/[0.06]"
+                    ? "bg-[#890C25]/10 text-[#890C25]"
+                    : "text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#890C25]/[0.06]"
                 }`}
                 aria-expanded={activeMenu === "more"}
                 aria-haspopup="true"
@@ -606,7 +638,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                 <span>Lainnya</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-[#544942] transition-transform duration-200 ${
-                    activeMenu === "more" ? "rotate-180 text-[#710912]" : ""
+                    activeMenu === "more" ? "rotate-180 text-[#890C25]" : ""
                   }`}
                 />
               </button>
@@ -627,27 +659,44 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                       <div className="space-y-1">
                         {moreNavItems.map((item) => {
                           const Icon = item.icon;
-                          const isCurrent = isRouteActive(item.href);
+                          const isCurrent = isSubLinkActive(item.href);
                           return (
                             <Link
                               key={item.key}
                               href={item.href}
                               onClick={handleCloseMenuImmediate}
-                              className={`w-full text-left p-2.5 rounded-xl group transition-all flex items-start gap-3 cursor-pointer ${
-                                isCurrent ? "bg-[#710912]/10" : "hover:bg-[#710912]/[0.06]"
+                              className={`w-full text-left p-2.5 rounded-lg group transition-all flex items-start gap-3 cursor-pointer ${
+                                isCurrent ? "bg-[#890C25]/8" : "hover:bg-[#890C25]/[0.06]"
                               }`}
                             >
-                              <div className="w-8 h-8 rounded-lg bg-[#710912]/8 text-[#710912] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#710912] group-hover:text-white transition-colors">
+                              <div
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                                  isCurrent
+                                    ? "bg-[#890C25] text-white"
+                                    : "bg-[#890C25]/8 text-[#890C25] group-hover:bg-[#890C25] group-hover:text-white"
+                                }`}
+                              >
                                 <Icon className="w-4 h-4" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between">
-                                  <span className={`text-[13px] font-semibold transition-colors ${
-                                    isCurrent ? "text-[#710912]" : "text-[#0D0D0D] group-hover:text-[#710912]"
-                                  }`}>
-                                    {item.label}
+                                <div className="flex items-center justify-between gap-2">
+                                  <span
+                                    className={`text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                                      isCurrent ? "text-[#890C25]" : "text-[#0D0D0D] group-hover:text-[#890C25]"
+                                    }`}
+                                  >
+                                    {isCurrent && (
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#890C25] shrink-0" />
+                                    )}
+                                    <span>{item.label}</span>
                                   </span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                                  <ChevronRight
+                                    className={`w-3.5 h-3.5 transition-all shrink-0 ${
+                                      isCurrent
+                                        ? "text-[#890C25] opacity-100"
+                                        : "text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5"
+                                    }`}
+                                  />
                                 </div>
                                 <p className="text-[11px] text-[#544942] mt-0.5 leading-snug">
                                   {item.desc}
@@ -679,20 +728,20 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                   setActiveMenu(activeMenu === "audience" ? null : "audience");
                 }}
                 onFocus={() => handleOpenMenu("audience")}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] xl:text-[12.5px] font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912] cursor-pointer border ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] xl:text-[12.5px] font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer border ${
                   activeMenu === "audience"
-                    ? "bg-[#710912]/10 text-[#710912] border-[#710912]/20"
-                    : "text-[#0D0D0D] hover:text-[#710912] hover:bg-[#710912]/[0.06] border-transparent"
+                    ? "bg-[#890C25]/10 text-[#890C25] border-[#890C25]/20"
+                    : "text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#890C25]/[0.06] border-transparent"
                 }`}
                 aria-expanded={activeMenu === "audience"}
                 aria-haspopup="true"
               >
-                <User className="w-3.5 h-3.5 text-[#710912]" />
+                <User className="w-3.5 h-3.5 text-[#890C25]" />
                 <span className="hidden xl:inline">Info Untuk</span>
                 <span className="xl:hidden">Sivitas</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-[#544942] transition-transform duration-200 ${
-                    activeMenu === "audience" ? "rotate-180 text-[#710912]" : ""
+                    activeMenu === "audience" ? "rotate-180 text-[#890C25]" : ""
                   }`}
                 />
               </button>
@@ -723,14 +772,14 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                               key={aud.key}
                               type="button"
                               onClick={() => handleOpenAudience(aud.key)}
-                              className="w-full text-left p-2.5 rounded-xl hover:bg-[#710912]/[0.06] group transition-all flex items-start gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912]"
+                              className="w-full text-left p-2.5 rounded-xl hover:bg-[#890C25]/[0.06] group transition-all flex items-start gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25]"
                             >
-                              <div className="w-8 h-8 rounded-lg bg-[#710912]/8 text-[#710912] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#710912] group-hover:text-white transition-colors">
+                              <div className="w-8 h-8 rounded-lg bg-[#890C25]/8 text-[#890C25] flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-[#890C25] group-hover:text-white transition-colors">
                                 <Icon className="w-4 h-4" />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[13px] font-semibold text-[#0D0D0D] group-hover:text-[#710912] transition-colors">
+                                  <span className="text-[13px] font-semibold text-[#0D0D0D] group-hover:text-[#890C25] transition-colors">
                                     {aud.label}
                                   </span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
@@ -756,7 +805,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                 setSearchOpen(!searchOpen);
                 handleCloseMenuImmediate();
               }}
-              className="w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-full flex items-center justify-center text-[#0D0D0D] hover:text-[#710912] hover:bg-[#710912]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912] cursor-pointer"
+              className="w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-full flex items-center justify-center text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#890C25]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer"
               aria-label="Buka pencarian warta dan direktori"
               title="Pencarian"
             >
@@ -767,7 +816,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
             <Link
               href="/login"
               onClick={handleCloseMenuImmediate}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-1.5 bg-[#710912] hover:bg-[#48060B] text-white text-[12px] xl:text-[12.5px] font-semibold tracking-[0.02em] rounded-full transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912] cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-1.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-[12px] xl:text-[12.5px] font-semibold tracking-[0.02em] rounded-full transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer shrink-0"
               aria-label="Buka portal login terpadu sivitas akademika"
             >
               <LogIn className="w-3.5 h-3.5" />
@@ -783,7 +832,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                 setSearchOpen(!searchOpen);
                 handleCloseMenuImmediate();
               }}
-              className="p-2 rounded-full text-[#0D0D0D] hover:text-[#710912] hover:bg-[#710912]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912]"
+              className="p-2 rounded-full text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#890C25]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25]"
               aria-label="Pencarian"
             >
               <Search className="w-5 h-5 stroke-[2]" />
@@ -795,7 +844,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                 setMobileMenuOpen(!mobileMenuOpen);
                 handleCloseMenuImmediate();
               }}
-              className="p-2 rounded-full text-[#710912] hover:bg-[#710912]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#710912]"
+              className="p-2 rounded-full text-[#890C25] hover:bg-[#890C25]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25]"
               aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
               aria-expanded={mobileMenuOpen}
             >
@@ -831,10 +880,10 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                           className="object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#710912] mb-1 block">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#890C25] mb-1 block">
                         Sorotan Direktori
                       </span>
-                      <h4 className="font-serif text-base sm:text-[17px] font-bold text-[#0D0D0D] mb-1.5 leading-snug group-hover:text-[#710912] transition-colors">
+                      <h4 className="font-serif text-base sm:text-[17px] font-bold text-[#0D0D0D] mb-1.5 leading-snug group-hover:text-[#890C25] transition-colors">
                         {megaMenuData[activeMenu].featured.title}
                       </h4>
                       <p className="text-xs text-[#544942] leading-relaxed">
@@ -848,7 +897,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={handleCloseMenuImmediate}
-                          className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#710912] hover:text-[#48060B] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#890C25] hover:text-[#6B081B] transition-colors"
                         >
                           <span>{megaMenuData[activeMenu].featured.linkText}</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -862,7 +911,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                               megaMenuData[activeMenu].featured.isAction
                             )
                           }
-                          className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#710912] hover:text-[#48060B] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#890C25] hover:text-[#6B081B] transition-colors"
                         >
                           <span>{megaMenuData[activeMenu].featured.linkText}</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -879,31 +928,47 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                           {col.heading}
                         </h5>
                         <ul className="space-y-1.5">
-                          {col.links.map((link, lIdx) => (
-                            <li key={lIdx}>
-                              {link.external ? (
-                                <a
-                                  href={link.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={() => handleLinkClick(link.href, link.isAction)}
-                                  className="text-xs font-medium text-[#0D0D0D] hover:text-[#710912] px-2 py-1 -mx-2 rounded-lg hover:bg-[#FAF7F2] transition-all inline-flex items-center gap-1 leading-snug group"
-                                >
-                                  <span>{link.label}</span>
-                                  <ExternalLink className="w-3 h-3 text-[#544942] group-hover:text-[#710912] transition-colors" />
-                                </a>
-                              ) : (
-                                <Link
-                                  href={link.href}
-                                  onClick={() => handleLinkClick(link.href, link.isAction)}
-                                  className="text-xs font-medium text-[#0D0D0D] hover:text-[#710912] px-2 py-1 -mx-2 rounded-lg hover:bg-[#FAF7F2] transition-all inline-flex items-center gap-1 leading-snug group"
-                                >
-                                  <span>{link.label}</span>
-                                  <ChevronRight className="w-3 h-3 text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                                </Link>
-                              )}
-                            </li>
-                          ))}
+                          {col.links.map((link, lIdx) => {
+                            const isSubActive = !link.external && isSubLinkActive(link.href);
+                            return (
+                              <li key={lIdx}>
+                                {link.external ? (
+                                  <a
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => handleLinkClick(link.href, link.isAction)}
+                                    className="text-xs font-medium text-[#0D0D0D] hover:text-[#890C25] px-2 py-1 -mx-2 rounded-lg hover:bg-[#FAF7F2] transition-all inline-flex items-center gap-1 leading-snug group"
+                                  >
+                                    <span>{link.label}</span>
+                                    <ExternalLink className="w-3 h-3 text-[#544942] group-hover:text-[#890C25] transition-colors" />
+                                  </a>
+                                ) : (
+                                  <Link
+                                    href={link.href}
+                                    onClick={() => handleLinkClick(link.href, link.isAction)}
+                                    className={`text-xs px-2.5 py-1.5 -mx-2 rounded-lg transition-all inline-flex items-center gap-1.5 leading-snug group ${
+                                      isSubActive
+                                        ? "bg-[#890C25]/8 text-[#890C25] font-semibold"
+                                        : "font-medium text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#FAF7F2]"
+                                    }`}
+                                  >
+                                    {isSubActive && (
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#890C25] shrink-0" />
+                                    )}
+                                    <span>{link.label}</span>
+                                    <ChevronRight
+                                      className={`w-3 h-3 shrink-0 transition-all ${
+                                        isSubActive
+                                          ? "text-[#890C25] opacity-100"
+                                          : "text-[#544942] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5"
+                                      }`}
+                                    />
+                                  </Link>
+                                )}
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     ))}
@@ -926,8 +991,8 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
             >
               <div className="bg-white rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.04)] border border-[#E2D9C8] p-4 sm:p-6">
                 <form onSubmit={handleSearchSubmit} className="relative">
-                  <div className="flex items-center gap-3 border-b-2 border-[#710912] pb-2">
-                    <Search className="w-5 h-5 text-[#710912] shrink-0" />
+                  <div className="flex items-center gap-3 border-b-2 border-[#890C25] pb-2">
+                    <Search className="w-5 h-5 text-[#890C25] shrink-0" />
                     <input
                       type="search"
                       value={searchQuery}
@@ -953,28 +1018,28 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                     <Link
                       href="/akademik/kurikulum"
                       onClick={() => setSearchOpen(false)}
-                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#710912]/10 hover:text-[#710912] transition-colors"
+                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#890C25]/10 hover:text-[#890C25] transition-colors"
                     >
                       Kurikulum S.H.
                     </Link>
                     <Link
                       href="/penerimaan/biaya"
                       onClick={() => setSearchOpen(false)}
-                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#710912]/10 hover:text-[#710912] transition-colors"
+                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#890C25]/10 hover:text-[#890C25] transition-colors"
                     >
                       Biaya Kuliah
                     </Link>
                     <Link
                       href="/pusat-studi/laboratorium-peradilan-semu"
                       onClick={() => setSearchOpen(false)}
-                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#710912]/10 hover:text-[#710912] transition-colors"
+                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#890C25]/10 hover:text-[#890C25] transition-colors"
                     >
                       Peradilan Semu
                     </Link>
                     <Link
                       href="/dosen"
                       onClick={() => setSearchOpen(false)}
-                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#710912]/10 hover:text-[#710912] transition-colors"
+                      className="px-2.5 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#890C25]/10 hover:text-[#890C25] transition-colors"
                     >
                       Guru Besar
                     </Link>
@@ -1013,14 +1078,14 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                             }
                             className={`w-full flex items-center justify-between py-2.5 px-3 text-sm font-semibold rounded-lg transition-colors text-left cursor-pointer ${
                               isCurrent
-                                ? "text-[#710912] bg-[#710912]/10"
+                                ? "text-[#890C25] bg-[#890C25]/10"
                                 : "text-[#0D0D0D] hover:bg-[#FAF7F2]"
                             }`}
                           >
                             <span>{item.label}</span>
                             <ChevronDown
                               className={`w-4 h-4 transition-transform duration-200 ${
-                                isExpanded ? "rotate-180 text-[#710912]" : "text-[#544942]"
+                                isExpanded ? "rotate-180 text-[#890C25]" : "text-[#544942]"
                               }`}
                             />
                           </button>
@@ -1030,7 +1095,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                             onClick={() => setMobileMenuOpen(false)}
                             className={`flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-colors ${
                               isCurrent
-                                ? "text-[#710912] bg-[#710912]/10"
+                                ? "text-[#890C25] bg-[#890C25]/10"
                                 : "text-[#0D0D0D] hover:bg-[#FAF7F2]"
                             }`}
                           >
@@ -1053,7 +1118,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                               <Link
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="py-1 text-[#710912] font-semibold block border-b border-[#E2D9C8] pb-1.5 mb-1.5"
+                                className="py-1 text-[#890C25] font-semibold block border-b border-[#E2D9C8] pb-1.5 mb-1.5"
                               >
                                 {menuDetails.featured.linkText} &rarr;
                               </Link>
@@ -1065,7 +1130,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       onClick={() => setMobileMenuOpen(false)}
-                                      className="py-1 text-[#544942] hover:text-[#710912] inline-flex items-center gap-1.5"
+                                      className="py-1 text-[#544942] hover:text-[#890C25] inline-flex items-center gap-1.5"
                                     >
                                       <span>{link.label}</span>
                                       <ExternalLink className="w-3 h-3" />
@@ -1077,7 +1142,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                                         setMobileMenuOpen(false);
                                         if (link.isAction && onOpenAdmission) onOpenAdmission();
                                       }}
-                                      className="py-1 text-[#544942] hover:text-[#710912] block"
+                                      className="py-1 text-[#544942] hover:text-[#890C25] block"
                                     >
                                       {link.label}
                                     </Link>
@@ -1102,7 +1167,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                       onClick={() => setMobileMenuOpen(false)}
                       className={`block py-2.5 px-3 text-sm font-semibold rounded-lg transition-colors ${
                         isCurrent
-                          ? "text-[#710912] bg-[#710912]/10"
+                          ? "text-[#890C25] bg-[#890C25]/10"
                           : "text-[#0D0D0D] hover:bg-[#FAF7F2]"
                       }`}
                     >
@@ -1123,7 +1188,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                       key={aud.key}
                       type="button"
                       onClick={() => handleOpenAudience(aud.key)}
-                      className="text-left p-2.5 rounded-lg border border-[#E2D9C8] hover:bg-[#710912]/[0.06] text-xs font-semibold text-[#0D0D0D] hover:text-[#710912] transition-colors"
+                      className="text-left p-2.5 rounded-lg border border-[#E2D9C8] hover:bg-[#890C25]/[0.06] text-xs font-semibold text-[#0D0D0D] hover:text-[#890C25] transition-colors"
                     >
                       {aud.label}
                     </button>
@@ -1136,7 +1201,7 @@ export function Navbar({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 bg-[#710912] hover:bg-[#48060B] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors text-center flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors text-center flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Login Portal Sivitas</span>

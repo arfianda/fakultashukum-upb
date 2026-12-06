@@ -38,7 +38,7 @@ export function UpbStudentSpotlight() {
   ];
 
   return (
-    <section id="kehidupan-mahasiswa" className="relative py-14 lg:py-20 overflow-hidden" aria-label="Suara Mahasiswa dan Sorotan Video">
+    <section id="kehidupan-mahasiswa" className="relative border-t border-[#E2D9C8] py-16 lg:py-20 overflow-hidden" aria-label="Suara Mahasiswa dan Sorotan Video">
       {/* Scroll anchor target */}
       <div id="mahasiswa-spotlight" className="absolute -top-24 left-0 pointer-events-none" aria-hidden="true" />
 

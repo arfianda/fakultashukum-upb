@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { Camera } from "lucide-react";
 
-export function UpbConnectWithUs() {
+export function UpbConnectWithUs({ className = "bg-[#F6F5F2]" }: { className?: string }) {
   const photos = [
     {
       id: 1,
@@ -24,7 +24,11 @@ export function UpbConnectWithUs() {
   ];
 
   return (
-    <section id="komunitas" className="relative py-16 lg:py-24 bg-[#FAF7F2] border-t border-[#E2D9C8] overflow-hidden" aria-label="Media Sosial dan Komunitas Kampus">
+    <section
+      id="komunitas"
+      className={`relative py-12 lg:py-16 border-t border-[#E2D9C8] overflow-hidden ${className}`}
+      aria-label="Media Sosial dan Komunitas Kampus"
+    >
       {/* Subtle UPB Editorial Dotted Matrix Backdrop */}
       <div className="absolute inset-0 dotted-matrix-bg opacity-30 pointer-events-none" aria-hidden="true" />
 
