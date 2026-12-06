@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -82,10 +83,23 @@ export async function POST(request: Request) {
         content: cleanContent,
         coverImage: coverImage || "/images/hero-library.jpg",
         status,
-        publishedAt: new Date(),
+        publishedAt: status === "PUBLISHED" ? new Date() : null,
         authorId: authResult.user.id,
       },
     });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: authResult.user.id,
+        action: "CREATE_POST",
+        entity: "Post",
+        entityId: String(post.id),
+        meta: { title: post.title, status: post.status },
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/berita");
 
     return NextResponse.json({ success: true, data: post });
   } catch (error: unknown) {

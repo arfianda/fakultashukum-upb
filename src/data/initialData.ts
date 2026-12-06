@@ -19,6 +19,7 @@ export interface EventItem {
   slug: string;
   description: string;
   eventDate: string;
+  isoDate?: string;
   time: string;
   location: string;
   speaker: string;

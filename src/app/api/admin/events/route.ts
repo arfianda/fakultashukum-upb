@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { initialEvents } from "@/data/initialData";
@@ -79,6 +80,19 @@ export async function POST(request: Request) {
         status,
       },
     });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: authResult.user.id,
+        action: "CREATE_EVENT",
+        entity: "Event",
+        entityId: String(event.id),
+        meta: { title: event.title, status: event.status },
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/agenda");
 
     return NextResponse.json({ success: true, data: event });
   } catch (error: unknown) {

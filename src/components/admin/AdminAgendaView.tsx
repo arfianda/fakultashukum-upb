@@ -17,12 +17,15 @@ import {
   X,
   Trash2,
   ExternalLink,
+  Pencil,
 } from "lucide-react";
 import { EventItem } from "@/data/initialData";
 
 interface AdminAgendaViewProps {
   events: EventItem[];
   onDeleteEvent: (id: number) => void;
+  onEditEvent: (event: EventItem) => void;
+  onToggleStatus: (event: EventItem) => void;
   onOpenCreateModal: () => void;
 }
 
@@ -41,6 +44,8 @@ interface CalendarDayEvent {
 export function AdminAgendaView({
   events,
   onDeleteEvent,
+  onEditEvent,
+  onToggleStatus,
   onOpenCreateModal,
 }: AdminAgendaViewProps) {
   const [selectedMonth, setSelectedMonth] = useState("Oktober 2026");
@@ -442,10 +447,22 @@ export function AdminAgendaView({
           {events.map((e) => (
             <div key={e.id} className="py-3.5 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="px-2 py-0.5 rounded-md bg-[#EFE5D2] text-[#710912] text-[10px] font-bold border border-[#EFE5D2]">
-                    {e.badge || "Kuliah Pakar"}
+                    {e.badge || "Agenda Fakultas"}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => onToggleStatus(e)}
+                    title="Klik untuk ubah status Terbit / Draf"
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer ${
+                      e.status === "DRAFT"
+                        ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                    }`}
+                  >
+                    {e.status === "DRAFT" ? "Draf" : "Terbit"}
+                  </button>
                   <span className="text-xs font-semibold text-[#710912]">{e.eventDate}</span>
                   <span className="text-[#9C8F85]">&bull;</span>
                   <span className="text-[11px] text-[#73655D]">{e.location}</span>
@@ -456,14 +473,24 @@ export function AdminAgendaView({
                 <p className="text-xs text-[#73655D] mt-0.5">{e.speaker}</p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onDeleteEvent(e.id)}
-                className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0"
-                title="Hapus agenda"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onEditEvent(e)}
+                  className="p-2 text-[#544942] hover:text-[#710912] hover:bg-[#FAF7F2] rounded-xl transition-colors cursor-pointer"
+                  title="Edit agenda"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteEvent(e.id)}
+                  className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                  title="Hapus agenda"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>

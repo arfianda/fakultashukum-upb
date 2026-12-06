@@ -15,18 +15,23 @@ import {
   ArrowUpRight,
   Filter,
   Search,
+  Pencil,
 } from "lucide-react";
 import { PostItem } from "@/data/initialData";
 
 interface AdminArticlesViewProps {
   posts: PostItem[];
   onDeletePost: (id: number) => void;
+  onEditPost: (post: PostItem) => void;
+  onToggleStatus: (post: PostItem) => void;
   onOpenCreateModal: () => void;
 }
 
 export function AdminArticlesView({
   posts,
   onDeletePost,
+  onEditPost,
+  onToggleStatus,
   onOpenCreateModal,
 }: AdminArticlesViewProps) {
   const [activeFilter, setActiveFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
@@ -208,13 +213,18 @@ export function AdminArticlesView({
                     </div>
                   </div>
 
-                  {/* Status indicator pill (Matching Pillio Active/Paused badges) */}
-                  <div className="shrink-0">
+                  {/* Status indicator pill (clickable to toggle PUBLISHED / DRAFT) */}
+                  <button
+                    type="button"
+                    onClick={() => onToggleStatus(post)}
+                    title="Klik untuk ubah status Terbit / Draf"
+                    className="shrink-0 cursor-pointer"
+                  >
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         isDraft
-                          ? "bg-amber-50 text-amber-700 border border-amber-200"
-                          : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          ? "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100"
+                          : "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
                       }`}
                     >
                       <span
@@ -222,9 +232,9 @@ export function AdminArticlesView({
                           isDraft ? "bg-amber-500" : "bg-emerald-500"
                         }`}
                       />
-                      <span>{isDraft ? "Draf" : "Aktif"}</span>
+                      <span>{isDraft ? "Draf" : post.status === "ARCHIVED" ? "Arsip" : "Aktif"}</span>
                     </span>
-                  </div>
+                  </button>
                 </div>
 
                 {/* Progress bar with Pillio striped background (signature Pillio element!) */}
@@ -267,8 +277,17 @@ export function AdminArticlesView({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
+                    onClick={() => onEditPost(post)}
+                    className="p-1.5 text-[#544942] hover:text-[#710912] hover:bg-[#FAF7F2] rounded-full transition-colors cursor-pointer"
+                    title="Edit berita"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => onDeletePost(post.id)}
-                    className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-full transition-colors"
+                    className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                     title="Hapus naskah"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

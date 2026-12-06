@@ -15,8 +15,14 @@ import { PostItem, EventItem, FacultyItem } from "@/data/initialData";
 interface AdminCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultTab?: "post" | "event" | "faculty";
+  editingPost?: PostItem | null;
+  editingEvent?: EventItem | null;
+  currentUserName?: string;
   onPostCreated: (post: PostItem) => void;
+  onPostUpdated?: (post: PostItem) => void;
   onEventCreated: (event: EventItem) => void;
+  onEventUpdated?: (event: EventItem) => void;
   onFacultyCreated: (faculty: FacultyItem) => void;
   showToast: (msg: string) => void;
 }
@@ -24,26 +30,52 @@ interface AdminCreateModalProps {
 export function AdminCreateModal({
   isOpen,
   onClose,
+  defaultTab = "post",
+  editingPost = null,
+  editingEvent = null,
+  currentUserName = "Admin FH UPB",
   onPostCreated,
+  onPostUpdated,
   onEventCreated,
+  onEventUpdated,
   onFacultyCreated,
   showToast,
 }: AdminCreateModalProps) {
-  const [activeTab, setActiveTab] = useState<"post" | "event" | "faculty">("post");
+  const isEditingPost = Boolean(editingPost);
+  const isEditingEvent = Boolean(editingEvent);
+  const isEditing = isEditingPost || isEditingEvent;
+
+  const [activeTab, setActiveTab] = useState<"post" | "event" | "faculty">(
+    editingPost ? "post" : editingEvent ? "event" : defaultTab
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Post form state
-  const [postTitle, setPostTitle] = useState("");
-  const [postCategory, setPostCategory] = useState("Kajian Yuridis");
-  const [postContent, setPostContent] = useState("");
-  const [postStatus, setPostStatus] = useState<"DRAFT" | "PUBLISHED">("PUBLISHED");
+  const [postTitle, setPostTitle] = useState(editingPost?.title || "");
+  const [postCategory, setPostCategory] = useState(
+    editingPost?.category || "Berita Fakultas"
+  );
+  const [postContent, setPostContent] = useState(editingPost?.content || "");
+  const [postCoverImage, setPostCoverImage] = useState(
+    editingPost?.coverImage || ""
+  );
+  const [postStatus, setPostStatus] = useState<"DRAFT" | "PUBLISHED" | "ARCHIVED">(
+    editingPost?.status || "PUBLISHED"
+  );
 
   // Event form state
-  const [eventTitle, setEventTitle] = useState("");
-  const [eventDate, setEventDate] = useState("");
-  const [eventLocation, setEventLocation] = useState("Auditorium R. Soepomo UPB");
-  const [eventSpeaker, setEventSpeaker] = useState("");
-  const [eventDesc, setEventDesc] = useState("");
+  const [eventTitle, setEventTitle] = useState(editingEvent?.title || "");
+  const [eventDate, setEventDate] = useState(
+    () => editingEvent?.isoDate || new Date().toISOString().slice(0, 10)
+  );
+  const [eventLocation, setEventLocation] = useState(
+    editingEvent?.location || "Auditorium Utama Universitas Pelita Bangsa"
+  );
+  const [eventSpeaker, setEventSpeaker] = useState(editingEvent?.speaker || "");
+  const [eventDesc, setEventDesc] = useState(editingEvent?.description || "");
+  const [eventStatus, setEventStatus] = useState<"DRAFT" | "PUBLISHED">(
+    editingEvent?.status || "PUBLISHED"
+  );
 
   // Faculty form state
   const [facultyName, setFacultyName] = useState("");
@@ -59,45 +91,64 @@ export function AdminCreateModal({
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/admin/posts", {
-        method: "POST",
+      const url = editingPost
+        ? `/api/admin/posts/${editingPost.id}`
+        : "/api/admin/posts";
+      const method = editingPost ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: postTitle,
           content: postContent,
-          category: postCategory,
+          coverImage: postCoverImage.trim() || undefined,
           status: postStatus,
         }),
       });
       const result = await res.json();
       if (result.success) {
-        const newPost: PostItem = {
-          id: result.data.id || Date.now(),
-          title: postTitle,
-          slug: result.data.slug || postTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          excerpt: postContent.replace(/<[^>]+>/g, "").slice(0, 140) + "...",
-          content: result.data.content,
+        const plain = (result.data.content || postContent)
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        const savedPost: PostItem = {
+          id: result.data.id || editingPost?.id || Date.now(),
+          title: result.data.title || postTitle,
+          slug:
+            result.data.slug ||
+            editingPost?.slug ||
+            postTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          excerpt: plain.length > 160 ? plain.slice(0, 160) + "..." : plain,
+          content: result.data.content || postContent,
           category: postCategory,
-          author: "Admin Konten FH",
-          authorRole: "Biro Publikasi Hukum",
-          publishedAt: new Date().toLocaleDateString("id-ID", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          }),
-          readTime: "4 menit baca",
-          status: postStatus,
+          author: editingPost?.author || currentUserName,
+          authorRole: editingPost?.authorRole || "Administrator Fakultas",
+          publishedAt:
+            editingPost?.publishedAt ||
+            new Date().toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }),
+          readTime: `${Math.max(1, Math.ceil(plain.split(" ").length / 180))} menit baca`,
+          coverImage: result.data.coverImage || postCoverImage.trim() || "/images/hero-library.jpg",
+          status: result.data.status || postStatus,
         };
-        onPostCreated(newPost);
-        showToast("Naskah artikel berhasil disimpan & disanitasi oleh server.");
-        setPostTitle("");
-        setPostContent("");
+
+        if (editingPost && onPostUpdated) {
+          onPostUpdated(savedPost);
+          showToast("Berita berhasil diperbarui di database.");
+        } else {
+          onPostCreated(savedPost);
+          showToast("Berita baru berhasil disimpan ke database.");
+        }
         onClose();
       } else {
-        showToast(result.error || "Gagal menyimpan artikel.");
+        showToast(result.error || "Gagal menyimpan berita.");
       }
     } catch {
-      showToast("Terjadi kendala saat menyimpan artikel.");
+      showToast("Terjadi kendala saat menyimpan berita.");
     } finally {
       setIsSubmitting(false);
     }
@@ -107,38 +158,61 @@ export function AdminCreateModal({
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/admin/events", {
-        method: "POST",
+      const url = editingEvent
+        ? `/api/admin/events/${editingEvent.id}`
+        : "/api/admin/events";
+      const method = editingEvent ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: eventTitle,
           description: eventDesc,
-          eventDate: eventDate || new Date().toISOString(),
+          eventDate: eventDate || new Date().toISOString().slice(0, 10),
           location: eventLocation,
           speaker: eventSpeaker,
-          status: "PUBLISHED",
+          status: eventStatus,
         }),
       });
       const result = await res.json();
       if (result.success) {
-        const newEvent: EventItem = {
-          id: result.data.id || Date.now(),
-          title: eventTitle,
-          slug: result.data.slug || eventTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          description: eventDesc,
-          eventDate: eventDate || "24 November 2026",
-          time: "09.00 - 12.00 WIB",
-          location: eventLocation,
-          speaker: eventSpeaker || "Pakar Hukum Tamu",
-          speakerRole: "Akademisi / Praktisi",
-          badge: "Kuliah Pakar",
-          status: "PUBLISHED",
+        const parsedDate = new Date(result.data.eventDate || eventDate);
+        const formattedDate = Number.isNaN(parsedDate.getTime())
+          ? eventDate
+          : parsedDate.toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          });
+
+        const savedEvent: EventItem = {
+          id: result.data.id || editingEvent?.id || Date.now(),
+          title: result.data.title || eventTitle,
+          slug:
+            result.data.slug ||
+            editingEvent?.slug ||
+            eventTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          description: result.data.description || eventDesc,
+          eventDate: formattedDate,
+          isoDate: Number.isNaN(parsedDate.getTime())
+            ? eventDate
+            : parsedDate.toISOString().slice(0, 10),
+          time: editingEvent?.time || "09.00 - 12.00 WIB",
+          location: result.data.location || eventLocation,
+          speaker: result.data.speaker || eventSpeaker || "Narasumber Pakar Hukum",
+          speakerRole: editingEvent?.speakerRole || "Akademisi / Praktisi",
+          badge: editingEvent?.badge || "Agenda Fakultas",
+          status: result.data.status || eventStatus,
         };
-        onEventCreated(newEvent);
-        showToast("Agenda kuliah pakar berhasil dijadwalkan.");
-        setEventTitle("");
-        setEventDesc("");
-        setEventSpeaker("");
+
+        if (editingEvent && onEventUpdated) {
+          onEventUpdated(savedEvent);
+          showToast("Agenda acara berhasil diperbarui di database.");
+        } else {
+          onEventCreated(savedEvent);
+          showToast("Agenda acara baru berhasil disimpan ke database.");
+        }
         onClose();
       } else {
         showToast(result.error || "Gagal menyimpan agenda.");
@@ -172,8 +246,8 @@ export function AdminCreateModal({
           facultyCategory === "STRUKTURAL"
             ? "struktural"
             : facultyCategory === "STAF"
-            ? "staf"
-            : "dosen";
+              ? "staf"
+              : "dosen";
         const newFaculty: FacultyItem = {
           id: result.data.id || Date.now(),
           name: facultyName,
@@ -219,10 +293,16 @@ export function AdminCreateModal({
         <div className="flex items-center justify-between pb-4 border-b border-[#FAF7F2]">
           <div>
             <h3 className="font-serif font-bold text-lg text-[#0D0D0D]">
-              Entri Data Akademik Baru
+              {isEditingPost
+                ? "Edit Berita & Publikasi"
+                : isEditingEvent
+                  ? "Edit Agenda Acara"
+                  : "Kelola Berita & Acara Fakultas"}
             </h3>
             <p className="text-xs text-[#73655D]">
-              Publikasikan wacana riset, jadwalkan acara, atau daftarkan pengajar
+              {isEditing
+                ? "Perbarui informasi dan sinkronkan langsung ke website"
+                : "Publikasikan berita fakultas atau jadwalkan agenda acara"}
             </p>
           </div>
           <button
@@ -235,45 +315,44 @@ export function AdminCreateModal({
           </button>
         </div>
 
-        {/* Tab Selection */}
-        <div className="flex items-center gap-2 p-1 bg-[#FAF7F2] rounded-2xl border border-[#E2D9C8] my-5">
-          <button
-            type="button"
-            onClick={() => setActiveTab("post")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "post"
+        {/* Tab Selection (hidden while editing an existing item) */}
+        {!isEditing && (
+          <div className="flex items-center gap-2 p-1 bg-[#FAF7F2] rounded-2xl border border-[#E2D9C8] my-5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("post")}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === "post"
                 ? "bg-white text-[#710912] shadow-xs"
                 : "text-[#73655D] hover:text-[#0D0D0D]"
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Naskah Artikel</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("event")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "event"
+                }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Naskah Artikel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("event")}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === "event"
                 ? "bg-white text-[#710912] shadow-xs"
                 : "text-[#73655D] hover:text-[#0D0D0D]"
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Agenda Pakar</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("faculty")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "faculty"
+                }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Agenda Pakar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("faculty")}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === "faculty"
                 ? "bg-white text-[#710912] shadow-xs"
                 : "text-[#73655D] hover:text-[#0D0D0D]"
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Dewan Dosen</span>
-          </button>
-        </div>
+                }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Dewan Dosen</span>
+            </button>
+          </div>
+        )}
 
         {/* Form 1: Article */}
         {activeTab === "post" && (
@@ -303,6 +382,10 @@ export function AdminCreateModal({
                   className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 >
                   <option>Kajian Yuridis</option>
+                  <option>Berita Fakultas</option>
+                  <option>Seminar Nasional</option>
+                  <option>Diskusi Hukum &amp; Advokasi</option>
+                  <option>Warta Kampus</option>
                   <option>Yurisprudensi &amp; Konstitusi</option>
                   <option>Hukum Bisnis &amp; Teknologi</option>
                   <option>Prestasi Mahasiswa</option>
@@ -316,13 +399,29 @@ export function AdminCreateModal({
                 </label>
                 <select
                   value={postStatus}
-                  onChange={(e) => setPostStatus(e.target.value as "DRAFT" | "PUBLISHED")}
+                  onChange={(e) =>
+                    setPostStatus(e.target.value as "DRAFT" | "PUBLISHED" | "ARCHIVED")
+                  }
                   className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 >
                   <option value="PUBLISHED">Langsung Terbit (Aktif)</option>
                   <option value="DRAFT">Simpan Sebagai Draf</option>
+                  <option value="ARCHIVED">Arsipkan</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                Path / URL Gambar Sampul (Opsional)
+              </label>
+              <input
+                type="text"
+                value={postCoverImage}
+                onChange={(e) => setPostCoverImage(e.target.value)}
+                placeholder="/images/berita/seminar-fakultas-hukum.jpg"
+                className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+              />
             </div>
 
             <div>
@@ -351,7 +450,11 @@ export function AdminCreateModal({
                     <span>Menyimpan Naskah...</span>
                   </>
                 ) : (
-                  <span>Simpan &amp; Tayangkan Publikasi</span>
+                  <span>
+                    {editingPost
+                      ? "Simpan Perubahan Berita"
+                      : "Simpan & Tayangkan Berita"}
+                  </span>
                 )}
               </button>
             </div>
@@ -381,11 +484,10 @@ export function AdminCreateModal({
                   Tanggal Pelaksanaan *
                 </label>
                 <input
-                  type="text"
+                  type="date"
                   required
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
-                  placeholder="Contoh: 28 Oktober 2026"
                   className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 />
               </div>
@@ -404,17 +506,33 @@ export function AdminCreateModal({
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                Narasumber / Pembicara Ahli
-              </label>
-              <input
-                type="text"
-                value={eventSpeaker}
-                onChange={(e) => setEventSpeaker(e.target.value)}
-                placeholder="Nama lengkap dan gelar pemateri"
-                className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Narasumber / Pembicara Ahli
+                </label>
+                <input
+                  type="text"
+                  value={eventSpeaker}
+                  onChange={(e) => setEventSpeaker(e.target.value)}
+                  placeholder="Nama lengkap dan gelar pemateri"
+                  className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Status Agenda
+                </label>
+                <select
+                  value={eventStatus}
+                  onChange={(e) => setEventStatus(e.target.value as "DRAFT" | "PUBLISHED")}
+                  className="w-full px-3 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                >
+                  <option value="PUBLISHED">Terbit di Website</option>
+                  <option value="DRAFT">Simpan Sebagai Draf</option>
+                </select>
+              </div>
             </div>
 
             <div>
@@ -442,7 +560,11 @@ export function AdminCreateModal({
                     <span>Menjadwalkan...</span>
                   </>
                 ) : (
-                  <span>Jadwalkan ke Kalender Akademik</span>
+                  <span>
+                    {editingEvent
+                      ? "Simpan Perubahan Agenda"
+                      : "Jadwalkan ke Kalender Akademik"}
+                  </span>
                 )}
               </button>
             </div>
