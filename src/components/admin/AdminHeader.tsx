@@ -18,15 +18,20 @@ import {
   User,
   FileText,
   Calendar,
-  ShieldCheck,
+  Scale,
   ChevronRight,
   Sparkles,
 } from "lucide-react";
+import type { ActionQueueItem } from "@/lib/admin-dashboard";
 
 interface AdminHeaderProps {
   onOpenSearch: () => void;
   onOpenMobileMenu: () => void;
   onNavigateToView?: (view: "overview" | "articles" | "agenda" | "faculty" | "klbh") => void;
+  actionQueue?: {
+    items: ActionQueueItem[];
+    totalCount: number;
+  };
   currentUser?: {
     name: string;
     email: string;
@@ -36,19 +41,21 @@ interface AdminHeaderProps {
 }
 
 interface NotificationItem {
-  id: number;
+  id: string;
   title: string;
   time: string;
   unread: boolean;
   desc: string;
-  category: "jurnal" | "jadwal" | "keamanan";
-  targetView?: "articles" | "agenda" | "overview";
+  category: "jurnal" | "jadwal" | "klbh";
+  href?: string;
+  targetView?: "articles" | "agenda" | "klbh" | "overview";
 }
 
 export function AdminHeader({
   onOpenSearch,
   onOpenMobileMenu,
   onNavigateToView,
+  actionQueue,
   currentUser,
 }: AdminHeaderProps) {
   const router = useRouter();
@@ -91,37 +98,34 @@ export function AdminHeader({
   const roleSubtitle =
     (userRole && roleSubtitleMap[userRole]) || "Hak Akses Sistem";
 
-  const [notifications, setNotifications] = useState<NotificationItem[]>([
-    {
-      id: 1,
-      title: "Verifikasi Jurnal Baru Masuk",
-      time: "15 menit lalu",
-      unread: true,
-      desc: "Naskah Kajian Konstitusi membutuhkan telaah sejawat sebelum diterbitkan.",
-      category: "jurnal",
-      targetView: "articles",
-    },
-    {
-      id: 2,
-      title: "Perubahan Jadwal Ruang Sidang",
-      time: "1 jam lalu",
-      unread: true,
-      desc: "Ruang Moot Court Lt. 3 dialokasikan untuk gladi bersih delegasi NMCC.",
-      category: "jadwal",
-      targetView: "agenda",
-    },
-    {
-      id: 3,
-      title: "Sanitasi XSS Berhasil Dilakukan",
-      time: "Hari ini, 08:30 WIB",
-      unread: false,
-      desc: "Semua input konten telah dibersihkan otomatis oleh DOMPurify.",
-      category: "keamanan",
-      targetView: "overview",
-    },
-  ]);
+  const [readIds, setReadIds] = useState<string[]>([]);
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  const notifications: NotificationItem[] = (actionQueue?.items ?? []).map(
+    (item) => ({
+      id: item.id,
+      title: item.title,
+      time: item.urgency,
+      unread: !readIds.includes(item.id),
+      desc: item.subtitle,
+      category:
+        item.kind === "klbh"
+          ? "klbh"
+          : item.kind === "draft_post"
+          ? "jurnal"
+          : "jadwal",
+      href: item.href,
+      targetView: item.targetTab,
+    })
+  );
+
+  const unreadCount =
+    actionQueue !== undefined
+      ? Math.max(
+          0,
+          actionQueue.totalCount -
+            notifications.filter((n) => !n.unread).length
+        )
+      : 0;
   const filteredNotifications =
     notifFilter === "unread"
       ? notifications.filter((n) => n.unread)
@@ -155,16 +159,18 @@ export function AdminHeader({
   }, []);
 
   const handleMarkAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    setReadIds(notifications.map((n) => n.id));
   };
 
   const handleNotificationClick = (item: NotificationItem) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
-    );
+    setReadIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    setShowNotifications(false);
+    if (item.href) {
+      router.push(item.href);
+      return;
+    }
     if (item.targetView && onNavigateToView) {
       onNavigateToView(item.targetView);
-      setShowNotifications(false);
     }
   };
 
@@ -174,8 +180,8 @@ export function AdminHeader({
         return <FileText className="w-4 h-4 text-[#710912]" />;
       case "jadwal":
         return <Calendar className="w-4 h-4 text-amber-700" />;
-      case "keamanan":
-        return <ShieldCheck className="w-4 h-4 text-emerald-700" />;
+      case "klbh":
+        return <Scale className="w-4 h-4 text-rose-700" />;
     }
   };
 

@@ -3,6 +3,8 @@ import { Metadata } from "next";
 import { getFacultyData } from "@/lib/dataService";
 import { DosenListingClient } from "./DosenListingClient";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Direktori Tenaga Pengajar & Guru Besar | Fakultas Hukum UPB",
   description:

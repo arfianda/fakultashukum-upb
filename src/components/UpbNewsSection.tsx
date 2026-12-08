@@ -47,6 +47,16 @@ export function UpbNewsSection({
       </div>
 
       {/* UPB 2-Column Editorial News Grid */}
+      {!leadPost ? (
+        <div className="border border-[#E2D9C8] bg-[#FAF7F2]/60 p-8 sm:p-10 text-center">
+          <p className="font-serif text-lg text-[#0D0D0D] mb-1">
+            Belum ada berita yang diterbitkan
+          </p>
+          <p className="text-xs sm:text-sm text-[#544942]">
+            Publikasi berita terbaru Fakultas Hukum Universitas Pelita Bangsa akan tampil di sini.
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Left Column (Main Featured Story with Large Image) */}
         {leadPost && (
@@ -143,6 +153,7 @@ export function UpbNewsSection({
           ))}
         </div>
       </div>
+      )}
 
       {/* Article Detail Modal */}
       <AnimatePresence>

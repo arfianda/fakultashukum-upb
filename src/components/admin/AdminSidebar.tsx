@@ -28,6 +28,7 @@ interface AdminSidebarProps {
   postCount?: number;
   eventCount?: number;
   facultyCount?: number;
+  klbhCount?: number;
   userRole?: string;
 }
 
@@ -39,6 +40,7 @@ export function AdminSidebar({
   postCount = 0,
   eventCount = 0,
   facultyCount = 0,
+  klbhCount = 0,
   userRole = "SUPER_ADMIN",
 }: AdminSidebarProps) {
   const pathname = usePathname();
@@ -100,7 +102,7 @@ export function AdminSidebar({
       id: "klbh" as AdminViewType,
       label: "Konsultasi KLBH",
       icon: Scale,
-      badge: "3",
+      badge: klbhCount > 0 ? klbhCount : null,
       roles: allRoles,
     },
   ];

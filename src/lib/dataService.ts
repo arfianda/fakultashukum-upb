@@ -1,7 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import {
-  initialPosts,
-  initialEvents,
   initialFaculty,
   PostItem,
   EventItem,
@@ -25,33 +23,31 @@ export async function getPublishedPosts(): Promise<PostItem[]> {
       },
     });
 
-    if (posts && posts.length > 0) {
-      return posts.map((p) => ({
+    return posts.map((p) => {
+      const plain = p.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const excerpt = plain.length > 160 ? plain.slice(0, 160) + "..." : plain;
+      return {
         id: p.id,
         title: p.title,
         slug: p.slug,
-        excerpt: p.content.replace(/<[^>]+>/g, "").slice(0, 160) + "...",
+        excerpt,
         content: p.content,
-        category: "Kajian Yuridis",
-        author: p.author?.name || "Sivitas Akademika FH",
-        authorRole: "Dosen Fakultas Hukum",
-        publishedAt: p.publishedAt
-          ? new Date(p.publishedAt).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })
-          : "September 2026",
-        readTime: "5 menit baca",
+        category: "Berita Fakultas",
+        author: p.author?.name || "Admin FH UPB",
+        authorRole: "Administrator Fakultas",
+        publishedAt: (p.publishedAt || p.createdAt).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
+        readTime: `${Math.max(1, Math.ceil(plain.split(" ").length / 180))} menit baca`,
         coverImage: p.coverImage || "/images/hero-library.jpg",
         status: p.status as "PUBLISHED",
-      }));
-    }
+      };
+    });
   } catch {
-    // Database connection fallback during initial evaluation
+    return [];
   }
-
-  return initialPosts;
 }
 
 export async function getUpcomingEvents(): Promise<EventItem[]> {
@@ -61,30 +57,27 @@ export async function getUpcomingEvents(): Promise<EventItem[]> {
       orderBy: { eventDate: "asc" },
     });
 
-    if (events && events.length > 0) {
-      return events.map((e) => ({
-        id: e.id,
-        title: e.title,
-        slug: e.slug,
-        description: e.description,
-        eventDate: new Date(e.eventDate).toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        }),
-        time: "09.00 - 12.30 WIB",
-        location: e.location,
-        speaker: e.speaker || "Narasumber Pakar Hukum",
-        speakerRole: "Akademisi / Praktisi Hukum",
-        badge: "Agenda Akademik",
-        status: e.status as "PUBLISHED",
-      }));
-    }
+    return events.map((e) => ({
+      id: e.id,
+      title: e.title,
+      slug: e.slug,
+      description: e.description,
+      eventDate: new Date(e.eventDate).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      isoDate: new Date(e.eventDate).toISOString().slice(0, 10),
+      time: "09.00 - 12.30 WIB",
+      location: e.location,
+      speaker: e.speaker || "Narasumber Pakar Hukum",
+      speakerRole: "Akademisi / Praktisi Hukum",
+      badge: "Agenda Fakultas",
+      status: e.status as "PUBLISHED",
+    }));
   } catch {
-    // Database connection fallback
+    return [];
   }
-
-  return initialEvents;
 }
 
 export async function getActiveFaculty(): Promise<FacultyItem[]> {
@@ -158,33 +151,32 @@ export async function getPostBySlug(slug: string): Promise<PostItem | null> {
     });
 
     if (post && post.status === "PUBLISHED") {
+      const plain = post.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const excerpt = plain.length > 160 ? plain.slice(0, 160) + "..." : plain;
       return {
         id: post.id,
         title: post.title,
         slug: post.slug,
-        excerpt: post.content.replace(/<[^>]+>/g, "").slice(0, 160) + "...",
+        excerpt,
         content: post.content,
-        category: "Kajian Yuridis",
-        author: post.author?.name || "Sivitas Akademika FH",
-        authorRole: "Dosen Fakultas Hukum",
-        publishedAt: post.publishedAt
-          ? new Date(post.publishedAt).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })
-          : "September 2026",
-        readTime: "5 menit baca",
+        category: "Berita Fakultas",
+        author: post.author?.name || "Admin FH UPB",
+        authorRole: "Administrator Fakultas",
+        publishedAt: (post.publishedAt || post.createdAt).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
+        readTime: `${Math.max(1, Math.ceil(plain.split(" ").length / 180))} menit baca`,
         coverImage: post.coverImage || "/images/hero-library.jpg",
         status: post.status as "PUBLISHED",
       };
     }
   } catch {
-    // Database connection fallback
+    // Database error
   }
 
-  const fallback = initialPosts.find((p) => p.slug === slug);
-  return fallback || null;
+  return null;
 }
 
 export async function getEventBySlug(slug: string): Promise<EventItem | null> {
@@ -204,20 +196,20 @@ export async function getEventBySlug(slug: string): Promise<EventItem | null> {
           month: "long",
           year: "numeric",
         }),
+        isoDate: new Date(event.eventDate).toISOString().slice(0, 10),
         time: "09.00 - 12.30 WIB",
         location: event.location,
         speaker: event.speaker || "Narasumber Pakar Hukum",
         speakerRole: "Akademisi / Praktisi Hukum",
-        badge: "Agenda Akademik",
+        badge: "Agenda Fakultas",
         status: event.status as "PUBLISHED",
       };
     }
   } catch {
-    // Database connection fallback
+    // Database error
   }
 
-  const fallback = initialEvents.find((e) => e.slug === slug);
-  return fallback || null;
+  return null;
 }
 
 export function createFacultySlug(name: string, fallbackTitle?: string): string {

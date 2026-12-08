@@ -8,7 +8,7 @@ export function sanitizeHtml(dirtyHtml: string): string {
   if (!dirtyHtml) return "";
   return DOMPurify.sanitize(dirtyHtml, {
     ALLOWED_TAGS: [
-      "p", "br", "b", "i", "em", "strong", "a", "ul", "ol", "li",
+      "p", "br", "b", "i", "u", "em", "strong", "a", "ul", "ol", "li",
       "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "table",
       "thead", "tbody", "tr", "th", "td", "span", "hr", "img"
     ],

@@ -4,6 +4,8 @@ import { getPublishedPosts } from "@/lib/dataService";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BeritaListingClient } from "./BeritaListingClient";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Warta & Kajian Hukum",
   description:

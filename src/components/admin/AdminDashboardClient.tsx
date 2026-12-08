@@ -3,12 +3,11 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  initialPosts,
-  initialEvents,
   initialFaculty,
   PostItem,
   EventItem,
   FacultyItem,
+  KlbhCaseItem,
 } from "@/data/initialData";
 import { AdminSidebar, AdminViewType } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -30,6 +29,8 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+import type { DashboardSummary } from "@/lib/admin-dashboard";
+
 interface AdminDashboardClientProps {
   currentUser: {
     id: number;
@@ -43,15 +44,21 @@ interface AdminDashboardClientProps {
     dbPostCount: number;
     dbEventCount: number;
   };
+  dashboardSummary: DashboardSummary;
   initialDbPosts?: PostItem[];
   initialDbEvents?: EventItem[];
+  initialDbFaculty?: FacultyItem[];
+  initialDbKlbhCases?: KlbhCaseItem[];
 }
 
 export function AdminDashboardClient({
   currentUser,
   stats,
+  dashboardSummary,
   initialDbPosts,
   initialDbEvents,
+  initialDbFaculty,
+  initialDbKlbhCases,
 }: AdminDashboardClientProps) {
   const [activeView, setActiveView] = useState<AdminViewType>("overview");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -59,12 +66,29 @@ export function AdminDashboardClient({
   const [createModalTab, setCreateModalTab] = useState<"post" | "event" | "faculty">("post");
   const [editingPost, setEditingPost] = useState<PostItem | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [editingFaculty, setEditingFaculty] = useState<FacultyItem | null>(null);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
-  const [posts, setPosts] = useState<PostItem[]>(initialDbPosts ?? initialPosts);
-  const [events, setEvents] = useState<EventItem[]>(initialDbEvents ?? initialEvents);
-  const [faculty, setFaculty] = useState<FacultyItem[]>(initialFaculty);
+  const [posts, setPosts] = useState<PostItem[]>(initialDbPosts ?? []);
+  const [events, setEvents] = useState<EventItem[]>(initialDbEvents ?? []);
+  const [faculty, setFaculty] = useState<FacultyItem[]>(initialDbFaculty ?? initialFaculty);
+  const [klbhCases, setKlbhCases] = useState<KlbhCaseItem[]>(initialDbKlbhCases ?? []);
+  const [summary, setSummary] = useState<DashboardSummary>(dashboardSummary);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const refreshDashboardSummary = async () => {
+    try {
+      const res = await fetch("/api/admin/dashboard-summary", {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (json?.success && json?.data) {
+        setSummary(json.data);
+      }
+    } catch {
+      // Abaikan jika gagal menyegarkan ringkasan di latar belakang
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -87,6 +111,7 @@ export function AdminDashboardClient({
   const openCreateModal = (tab: "post" | "event" | "faculty" = "post") => {
     setEditingPost(null);
     setEditingEvent(null);
+    setEditingFaculty(null);
     setCreateModalTab(tab);
     setIsCreateModalOpen(true);
   };
@@ -95,14 +120,17 @@ export function AdminDashboardClient({
     setIsCreateModalOpen(false);
     setEditingPost(null);
     setEditingEvent(null);
+    setEditingFaculty(null);
   };
 
   const handlePostCreated = (newPost: PostItem) => {
     setPosts((prev) => [newPost, ...prev]);
+    void refreshDashboardSummary();
   };
 
   const handlePostUpdated = (updatedPost: PostItem) => {
     setPosts((prev) => prev.map((p) => (p.id === updatedPost.id ? updatedPost : p)));
+    void refreshDashboardSummary();
   };
 
   const handleDeletePost = async (id: number) => {
@@ -112,6 +140,7 @@ export function AdminDashboardClient({
       if (result.success) {
         setPosts((prev) => prev.filter((p) => p.id !== id));
         showToast("Berita berhasil dihapus dari database.");
+        void refreshDashboardSummary();
       } else {
         showToast(result.error || "Gagal menghapus berita.");
       }
@@ -138,6 +167,7 @@ export function AdminDashboardClient({
             ? "Berita diterbitkan ke website."
             : "Berita dipindahkan ke Draf."
         );
+        void refreshDashboardSummary();
       } else {
         showToast(result.error || "Gagal mengubah status berita.");
       }
@@ -148,10 +178,12 @@ export function AdminDashboardClient({
 
   const handleEventCreated = (newEvent: EventItem) => {
     setEvents((prev) => [newEvent, ...prev]);
+    void refreshDashboardSummary();
   };
 
   const handleEventUpdated = (updatedEvent: EventItem) => {
     setEvents((prev) => prev.map((e) => (e.id === updatedEvent.id ? updatedEvent : e)));
+    void refreshDashboardSummary();
   };
 
   const handleDeleteEvent = async (id: number) => {
@@ -161,6 +193,7 @@ export function AdminDashboardClient({
       if (result.success) {
         setEvents((prev) => prev.filter((e) => e.id !== id));
         showToast("Agenda acara berhasil dihapus dari database.");
+        void refreshDashboardSummary();
       } else {
         showToast(result.error || "Gagal menghapus agenda.");
       }
@@ -187,6 +220,7 @@ export function AdminDashboardClient({
             ? "Agenda acara diterbitkan ke website."
             : "Agenda acara dipindahkan ke Draf."
         );
+        void refreshDashboardSummary();
       } else {
         showToast(result.error || "Gagal mengubah status agenda.");
       }
@@ -196,18 +230,78 @@ export function AdminDashboardClient({
   };
 
   const handleFacultyCreated = (newFaculty: FacultyItem) => {
-    setFaculty([...faculty, newFaculty]);
+    setFaculty((prev) => [...prev, newFaculty]);
   };
 
-  const handleToggleFaculty = (id: number) => {
-    setFaculty(
-      faculty.map((f) => (f.id === id ? { ...f, isActive: !f.isActive } : f))
+  const handleFacultyUpdated = (updatedFaculty: FacultyItem) => {
+    setFaculty((prev) =>
+      prev.map((f) => (f.id === updatedFaculty.id ? updatedFaculty : f))
     );
-    showToast("Status keaktifan mengajar dosen berhasil diperbarui.");
+  };
+
+  const handleDeleteFaculty = async (id: number) => {
+    try {
+      const res = await fetch(`/api/admin/faculty/${id}`, { method: "DELETE" });
+      const result = await res.json();
+      if (result.success) {
+        setFaculty((prev) => prev.filter((f) => f.id !== id));
+        showToast("Data dosen berhasil dihapus permanen dari database & display.");
+      } else {
+        showToast(result.error || "Gagal menghapus data dosen.");
+      }
+    } catch {
+      showToast("Terjadi kendala saat menghapus data dosen.");
+    }
+  };
+
+  const handleToggleFaculty = async (id: number) => {
+    const target = faculty.find((f) => f.id === id);
+    if (!target) return;
+    const nextActive = !target.isActive;
+    try {
+      const res = await fetch(`/api/admin/faculty/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextActive }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        setFaculty((prev) =>
+          prev.map((f) => (f.id === id ? { ...f, isActive: nextActive } : f))
+        );
+        showToast(
+          nextActive
+            ? "Dosen ditampilkan kembali di website."
+            : "Dosen disembunyikan dari display website."
+        );
+      } else {
+        showToast(result.error || "Gagal mengubah status tampilan dosen.");
+      }
+    } catch {
+      showToast("Terjadi kendala saat mengubah status dosen.");
+    }
+  };
+
+  const handleKlbhCreated = (newCase: KlbhCaseItem) => {
+    setKlbhCases((prev) => [newCase, ...prev]);
+    void refreshDashboardSummary();
+  };
+
+  const handleKlbhUpdated = (updatedCase: KlbhCaseItem) => {
+    setKlbhCases((prev) =>
+      prev.map((c) => (c.id === updatedCase.id ? updatedCase : c))
+    );
+    void refreshDashboardSummary();
+  };
+
+  const handleKlbhDeleted = (id: number) => {
+    setKlbhCases((prev) => prev.filter((c) => c.id !== id));
+    void refreshDashboardSummary();
   };
 
   const totalBerita = posts.length;
   const totalAgenda = events.length;
+  const activeKlbhCount = klbhCases.filter((c) => c.stage !== "SELESAI").length;
 
   return (
     <div className="min-h-screen bg-[#F4F2EE] text-[#0D0D0D] font-sans antialiased selection:bg-[#710912] selection:text-white">
@@ -219,6 +313,7 @@ export function AdminDashboardClient({
         postCount={totalBerita}
         eventCount={totalAgenda}
         facultyCount={faculty.length}
+        klbhCount={activeKlbhCount}
         userRole={currentUser.role}
       />
 
@@ -227,6 +322,7 @@ export function AdminDashboardClient({
           onOpenSearch={() => setIsSearchModalOpen(true)}
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
           onNavigateToView={(view) => setActiveView(view)}
+          actionQueue={summary.actionQueue}
           currentUser={currentUser}
         />
 
@@ -323,10 +419,9 @@ export function AdminDashboardClient({
 
           {activeView === "overview" && (
             <AdminOverviewView
-              posts={posts}
               events={events}
-              faculty={faculty}
-              onOpenCreateModal={() => openCreateModal("post")}
+              summary={summary}
+              onOpenCreateModal={(tab = "post") => openCreateModal(tab)}
               onNavigateToTab={(tab) => setActiveView(tab)}
               currentUser={currentUser}
             />
@@ -335,20 +430,17 @@ export function AdminDashboardClient({
           {activeView === "articles" && (
             <AdminArticlesView
               posts={posts}
+              publishedThisWeek={summary.weeklyPublications.totalLast7Days}
+              publishedThisMonth={summary.kpi.publishedPostsThisMonth}
               onDeletePost={handleDeletePost}
-              onEditPost={(post) => {
-                setEditingEvent(null);
-                setEditingPost(post);
-                setIsCreateModalOpen(true);
-              }}
               onToggleStatus={handleTogglePostStatus}
-              onOpenCreateModal={() => openCreateModal("post")}
             />
           )}
 
           {activeView === "agenda" && (
             <AdminAgendaView
               events={events}
+              serverTodayIso={summary.serverTodayIso}
               onDeleteEvent={handleDeleteEvent}
               onEditEvent={(event) => {
                 setEditingPost(null);
@@ -364,11 +456,26 @@ export function AdminDashboardClient({
             <AdminFacultyView
               faculty={faculty}
               onToggleFacultyStatus={handleToggleFaculty}
+              onEditFaculty={(item) => {
+                setEditingPost(null);
+                setEditingEvent(null);
+                setEditingFaculty(item);
+                setIsCreateModalOpen(true);
+              }}
+              onDeleteFaculty={handleDeleteFaculty}
               onOpenCreateModal={() => openCreateModal("faculty")}
             />
           )}
 
-          {activeView === "klbh" && <AdminKlbhView />}
+          {activeView === "klbh" && (
+            <AdminKlbhView
+              cases={klbhCases}
+              onCaseCreated={handleKlbhCreated}
+              onCaseUpdated={handleKlbhUpdated}
+              onCaseDeleted={handleKlbhDeleted}
+              showToast={showToast}
+            />
+          )}
 
           {activeView === "security" && currentUser.role === "SUPER_ADMIN" && (
             <AdminSecurityView />
@@ -397,20 +504,24 @@ export function AdminDashboardClient({
             editingPost
               ? `edit-post-${editingPost.id}`
               : editingEvent
-              ? `edit-event-${editingEvent.id}`
-              : `create-${createModalTab}`
+                ? `edit-event-${editingEvent.id}`
+                : editingFaculty
+                  ? `edit-faculty-${editingFaculty.id}`
+                  : `create-${createModalTab}`
           }
           isOpen={isCreateModalOpen}
           onClose={closeCreateModal}
           defaultTab={createModalTab}
           editingPost={editingPost}
           editingEvent={editingEvent}
+          editingFaculty={editingFaculty}
           currentUserName={currentUser.name}
           onPostCreated={handlePostCreated}
           onPostUpdated={handlePostUpdated}
           onEventCreated={handleEventCreated}
           onEventUpdated={handleEventUpdated}
           onFacultyCreated={handleFacultyCreated}
+          onFacultyUpdated={handleFacultyUpdated}
           showToast={showToast}
         />
       )}

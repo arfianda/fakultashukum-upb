@@ -73,6 +73,16 @@ export function UpbEventsSection({
       </div>
 
       {/* UPB Responsive Events Grid */}
+      {displayEvents.length === 0 ? (
+        <div className="border border-[#E2D9C8] bg-white p-8 sm:p-10 text-center">
+          <p className="font-serif text-lg text-[#0D0D0D] mb-1">
+            Belum ada agenda akademik terjadwal
+          </p>
+          <p className="text-xs sm:text-sm text-[#544942]">
+            Jadwal seminar, kuliah pakar, dan kegiatan Fakultas Hukum akan tampil di sini.
+          </p>
+        </div>
+      ) : (
       <div
         className={`grid gap-x-8 gap-y-10 ${
           displayEvents.length === 1
@@ -124,6 +134,7 @@ export function UpbEventsSection({
           );
         })}
       </div>
+      )}
 
       {/* Event Registration & Detail Modal */}
       <AnimatePresence>

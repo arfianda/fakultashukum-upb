@@ -42,6 +42,19 @@ export interface FacultyItem {
   category?: "struktural" | "dosen" | "staf";
 }
 
+export interface KlbhCaseItem {
+  id: number;
+  caseNumber: string;
+  clientName: string;
+  category: string;
+  assignedAdvocate: string;
+  stage: "PENDAFTARAN" | "MEDIASI" | "LITIGASI" | "SELESAI";
+  urgency: "TINGGI" | "NORMAL";
+  chronology: string | null;
+  filingDate: string;
+  filingDateFormatted: string;
+}
+
 export const initialPosts: PostItem[] = [
   {
     id: 1,

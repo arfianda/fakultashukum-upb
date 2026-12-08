@@ -1,8 +1,18 @@
 import React from "react";
 import { requireAuthenticatedUser, ROLE_LABELS } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import {
+  getAdminDashboardSummary,
+  toJakartaDateIso,
+  formatJakartaTime,
+} from "@/lib/admin-dashboard";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
-import { initialPosts, initialEvents, PostItem, EventItem } from "@/data/initialData";
+import {
+  PostItem,
+  EventItem,
+  FacultyItem,
+  KlbhCaseItem,
+} from "@/data/initialData";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +20,14 @@ export default async function AdminDashboardPage() {
   // Sementara: seluruh pengguna terautentikasi dapat mengakses dashboard Lintas Hukum
   const user = await requireAuthenticatedUser();
 
-  const [userCount, dbPostsRaw, dbEventsRaw] = await Promise.all([
-    prisma.user.count(),
+  const [
+    dashboardSummary,
+    dbPostsRaw,
+    dbEventsRaw,
+    dbFacultyRaw,
+    dbKlbhRaw,
+  ] = await Promise.all([
+    getAdminDashboardSummary(),
     prisma.post.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -27,55 +43,96 @@ export default async function AdminDashboardPage() {
     prisma.event.findMany({
       orderBy: { eventDate: "asc" },
     }),
+    prisma.faculty.findMany({
+      orderBy: { displayOrder: "asc" },
+    }),
+    prisma.klbhCase.findMany({
+      orderBy: [{ filingDate: "desc" }, { createdAt: "desc" }],
+    }),
   ]);
 
-  const dbPosts: PostItem[] =
-    dbPostsRaw.length > 0
-      ? dbPostsRaw.map((p) => {
-          const plain = p.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-          const excerpt = plain.length > 160 ? plain.slice(0, 160) + "..." : plain;
-          return {
-            id: p.id,
-            title: p.title,
-            slug: p.slug,
-            excerpt,
-            content: p.content,
-            category: "Berita Fakultas",
-            author: p.author?.name || "Admin FH UPB",
-            authorRole: ROLE_LABELS[p.author?.role || "ADMIN"] || "Administrator",
-            publishedAt: (p.publishedAt || p.createdAt).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            }),
-            readTime: `${Math.max(1, Math.ceil(plain.split(" ").length / 180))} menit baca`,
-            coverImage: p.coverImage || "/images/hero-library.jpg",
-            status: p.status as PostItem["status"],
-          };
-        })
-      : initialPosts;
+  const dbPosts: PostItem[] = dbPostsRaw.map((p) => {
+    const plain = p.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const excerpt = plain.length > 160 ? plain.slice(0, 160) + "..." : plain;
+    return {
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      excerpt,
+      content: p.content,
+      category: "Berita Fakultas",
+      author: p.author?.name || "Admin FH UPB",
+      authorRole: ROLE_LABELS[p.author?.role || "ADMIN"] || "Administrator",
+      publishedAt: (p.publishedAt || p.createdAt).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      readTime: `${Math.max(1, Math.ceil(plain.split(" ").length / 180))} menit baca`,
+      coverImage: p.coverImage || "/images/hero-library.jpg",
+      status: p.status as PostItem["status"],
+    };
+  });
 
-  const dbEvents: EventItem[] =
-    dbEventsRaw.length > 0
-      ? dbEventsRaw.map((e) => ({
-          id: e.id,
-          title: e.title,
-          slug: e.slug,
-          description: e.description,
-          eventDate: new Date(e.eventDate).toLocaleDateString("id-ID", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          }),
-          isoDate: new Date(e.eventDate).toISOString().slice(0, 10),
-          time: "09.00 - 12.30 WIB",
-          location: e.location,
-          speaker: e.speaker || "Narasumber Pakar Hukum",
-          speakerRole: "Akademisi / Praktisi Hukum",
-          badge: "Agenda Fakultas",
-          status: e.status as EventItem["status"],
-        }))
-      : initialEvents;
+  const dbEvents: EventItem[] = dbEventsRaw.map((e) => {
+    const eventDateObj = new Date(e.eventDate);
+    return {
+      id: e.id,
+      title: e.title,
+      slug: e.slug,
+      description: e.description,
+      eventDate: eventDateObj.toLocaleDateString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      isoDate: toJakartaDateIso(eventDateObj),
+      time: formatJakartaTime(eventDateObj),
+      location: e.location,
+      speaker: e.speaker || "Narasumber Pakar Hukum",
+      speakerRole: "Akademisi / Praktisi Hukum",
+      badge: "Agenda Fakultas",
+      status: e.status as EventItem["status"],
+    };
+  });
+
+  const dbFaculty: FacultyItem[] = dbFacultyRaw.map((f) => ({
+    id: f.id,
+    name: f.name,
+    titles: f.titles,
+    nip: f.nip,
+    specialization: f.specialization,
+    bioQuote: f.bioQuote,
+    profileImage: f.profileImage || "/images/jajaran/dekan-fh.jpg",
+    researchLink: f.researchLink || undefined,
+    displayOrder: f.displayOrder,
+    isActive: f.isActive,
+    category:
+      f.category === "STRUKTURAL"
+        ? "struktural"
+        : f.category === "STAF"
+        ? "staf"
+        : "dosen",
+  }));
+
+  const dbKlbhCases: KlbhCaseItem[] = dbKlbhRaw.map((k) => ({
+    id: k.id,
+    caseNumber: k.caseNumber,
+    clientName: k.clientName,
+    category: k.category,
+    assignedAdvocate: k.assignedAdvocate,
+    stage: k.stage as KlbhCaseItem["stage"],
+    urgency: k.urgency as KlbhCaseItem["urgency"],
+    chronology: k.chronology,
+    filingDate: k.filingDate.toISOString(),
+    filingDateFormatted: k.filingDate.toLocaleDateString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+  }));
 
   return (
     <AdminDashboardClient
@@ -87,12 +144,15 @@ export default async function AdminDashboardPage() {
         roleLabel: ROLE_LABELS[user.role] || user.role,
       }}
       stats={{
-        userCount,
-        dbPostCount: dbPostsRaw.length,
-        dbEventCount: dbEventsRaw.length,
+        userCount: dashboardSummary.kpi.userCount,
+        dbPostCount: dashboardSummary.kpi.totalPosts,
+        dbEventCount: dashboardSummary.kpi.totalEvents,
       }}
+      dashboardSummary={dashboardSummary}
       initialDbPosts={dbPosts}
       initialDbEvents={dbEvents}
+      initialDbFaculty={dbFaculty}
+      initialDbKlbhCases={dbKlbhCases}
     />
   );
 }

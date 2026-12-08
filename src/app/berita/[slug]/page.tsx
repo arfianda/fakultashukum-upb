@@ -113,12 +113,14 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
           {/* Main Article Content (lg: 8 cols) */}
           <div className="lg:col-span-8">
             <div
-              className="prose prose-sm sm:prose-base max-w-none text-[#0D0D0D] leading-relaxed
+              className="prose prose-lg max-w-none text-[#181A18] leading-relaxed
                 prose-headings:font-serif prose-headings:text-[#48060B] prose-headings:font-bold
-                prose-p:mb-5 prose-p:font-light prose-p:text-[#241E1C] prose-p:leading-relaxed
-                prose-blockquote:border-l-2 prose-blockquote:border-[#710912]/40 prose-blockquote:bg-[#FAF7F2] prose-blockquote:py-3 prose-blockquote:px-5 prose-blockquote:italic prose-blockquote:my-6
+                prose-p:mb-5 prose-p:text-[#181A18] prose-p:leading-relaxed
+                prose-a:text-[#890C25] prose-a:underline prose-a:underline-offset-2 hover:prose-a:text-[#6B081B]
+                prose-blockquote:border-l-4 prose-blockquote:border-[#890C25] prose-blockquote:bg-[#FAF7F2] prose-blockquote:py-2 prose-blockquote:px-5 prose-blockquote:italic prose-blockquote:my-6
                 prose-blockquote:text-[#48060B] prose-blockquote:font-serif
-                prose-strong:font-semibold prose-strong:text-[#0D0D0D]"
+                prose-img:rounded-xl prose-img:border prose-img:border-[#E4E1DB]
+                prose-strong:font-semibold prose-strong:text-[#181A18]"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
 

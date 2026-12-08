@@ -119,3 +119,29 @@ model Faculty {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
+
+enum KlbhStage {
+  PENDAFTARAN
+  MEDIASI
+  LITIGASI
+  SELESAI
+}
+
+enum KlbhUrgency {
+  TINGGI
+  NORMAL
+}
+
+model KlbhCase {
+  id               Int         @id @default(autoincrement())
+  caseNumber       String      @unique
+  clientName       String
+  category         String
+  assignedAdvocate String
+  stage            KlbhStage   @default(PENDAFTARAN)
+  urgency          KlbhUrgency @default(NORMAL)
+  chronology       String?     @db.Text
+  filingDate       DateTime    @default(now())
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}

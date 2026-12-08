@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
   X,
   FileText,
@@ -9,6 +11,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Upload,
+  ArrowRight,
 } from "lucide-react";
 import { PostItem, EventItem, FacultyItem } from "@/data/initialData";
 
@@ -18,12 +22,14 @@ interface AdminCreateModalProps {
   defaultTab?: "post" | "event" | "faculty";
   editingPost?: PostItem | null;
   editingEvent?: EventItem | null;
+  editingFaculty?: FacultyItem | null;
   currentUserName?: string;
   onPostCreated: (post: PostItem) => void;
   onPostUpdated?: (post: PostItem) => void;
   onEventCreated: (event: EventItem) => void;
   onEventUpdated?: (event: EventItem) => void;
   onFacultyCreated: (faculty: FacultyItem) => void;
+  onFacultyUpdated?: (faculty: FacultyItem) => void;
   showToast: (msg: string) => void;
 }
 
@@ -33,20 +39,29 @@ export function AdminCreateModal({
   defaultTab = "post",
   editingPost = null,
   editingEvent = null,
+  editingFaculty = null,
   currentUserName = "Admin FH UPB",
   onPostCreated,
   onPostUpdated,
   onEventCreated,
   onEventUpdated,
   onFacultyCreated,
+  onFacultyUpdated,
   showToast,
 }: AdminCreateModalProps) {
   const isEditingPost = Boolean(editingPost);
   const isEditingEvent = Boolean(editingEvent);
-  const isEditing = isEditingPost || isEditingEvent;
+  const isEditingFaculty = Boolean(editingFaculty);
+  const isEditing = isEditingPost || isEditingEvent || isEditingFaculty;
 
   const [activeTab, setActiveTab] = useState<"post" | "event" | "faculty">(
-    editingPost ? "post" : editingEvent ? "event" : defaultTab
+    editingPost
+      ? "post"
+      : editingEvent
+      ? "event"
+      : editingFaculty
+      ? "faculty"
+      : defaultTab
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -78,12 +93,32 @@ export function AdminCreateModal({
   );
 
   // Faculty form state
-  const [facultyName, setFacultyName] = useState("");
-  const [facultyTitles, setFacultyTitles] = useState("");
-  const [facultyNip, setFacultyNip] = useState("");
-  const [facultySpec, setFacultySpec] = useState("");
-  const [facultyQuote, setFacultyQuote] = useState("");
-  const [facultyCategory, setFacultyCategory] = useState<"STRUKTURAL" | "DOSEN" | "STAF">("DOSEN");
+  const [facultyName, setFacultyName] = useState(editingFaculty?.name || "");
+  const [facultyTitles, setFacultyTitles] = useState(
+    editingFaculty?.titles || "Dosen Fakultas Hukum"
+  );
+  const [facultyNip, setFacultyNip] = useState(editingFaculty?.nip || "");
+  const [facultySpec, setFacultySpec] = useState(
+    editingFaculty?.specialization || "Dosen Fakultas Hukum Universitas Pelita Bangsa"
+  );
+  const [facultyQuote, setFacultyQuote] = useState(editingFaculty?.bioQuote || "");
+  const [facultyImage, setFacultyImage] = useState(
+    editingFaculty?.profileImage || "/images/jajaran/dekan-fh.jpg"
+  );
+  const [facultyResearchLink, setFacultyResearchLink] = useState(
+    editingFaculty?.researchLink || ""
+  );
+  const [facultyDisplayOrder, setFacultyDisplayOrder] = useState(
+    String(editingFaculty?.displayOrder ?? 25)
+  );
+  const [facultyCategory, setFacultyCategory] = useState<"STRUKTURAL" | "DOSEN" | "STAF">(
+    editingFaculty?.category === "struktural"
+      ? "STRUKTURAL"
+      : editingFaculty?.category === "staf"
+      ? "STAF"
+      : "DOSEN"
+  );
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   if (!isOpen) return null;
 
@@ -224,12 +259,42 @@ export function AdminCreateModal({
     }
   };
 
+  const handleUploadFacultyPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const result = await res.json();
+      if (result.success && result.url) {
+        setFacultyImage(result.url);
+        showToast("Foto berhasil diunggah. Klik Simpan untuk menerapkan.");
+      } else {
+        showToast(result.error || "Gagal mengunggah foto.");
+      }
+    } catch {
+      showToast("Terjadi kendala saat mengunggah foto.");
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
   const handleSubmitFaculty = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/admin/faculty", {
-        method: "POST",
+      const url = editingFaculty
+        ? `/api/admin/faculty/${editingFaculty.id}`
+        : "/api/admin/faculty";
+      const method = editingFaculty ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: facultyName,
@@ -237,7 +302,10 @@ export function AdminCreateModal({
           nip: facultyNip,
           specialization: facultySpec,
           bioQuote: facultyQuote,
+          profileImage: facultyImage.trim() || "/images/jajaran/dekan-fh.jpg",
+          researchLink: facultyResearchLink.trim() || null,
           category: facultyCategory,
+          displayOrder: parseInt(facultyDisplayOrder, 10) || 0,
         }),
       });
       const result = await res.json();
@@ -248,32 +316,36 @@ export function AdminCreateModal({
             : facultyCategory === "STAF"
               ? "staf"
               : "dosen";
-        const newFaculty: FacultyItem = {
-          id: result.data.id || Date.now(),
-          name: facultyName,
-          titles: facultyTitles,
-          nip: facultyNip,
-          specialization: facultySpec,
-          bioQuote: facultyQuote,
-          profileImage: "/images/prof-hendra.jpg",
-          displayOrder: 99,
-          isActive: true,
+        const savedFaculty: FacultyItem = {
+          id: result.data.id || editingFaculty?.id || Date.now(),
+          name: result.data.name ?? facultyName,
+          titles: result.data.titles ?? facultyTitles,
+          nip: result.data.nip ?? facultyNip,
+          specialization: result.data.specialization ?? facultySpec,
+          bioQuote: result.data.bioQuote ?? facultyQuote,
+          profileImage:
+            result.data.profileImage ||
+            facultyImage.trim() ||
+            "/images/jajaran/dekan-fh.jpg",
+          researchLink: result.data.researchLink || undefined,
+          displayOrder: result.data.displayOrder ?? (parseInt(facultyDisplayOrder, 10) || 0),
+          isActive: result.data.isActive ?? editingFaculty?.isActive ?? true,
           category: mappedCategory,
         };
-        onFacultyCreated(newFaculty);
-        showToast("Data SDM / tenaga pengajar baru berhasil didaftarkan.");
-        setFacultyName("");
-        setFacultyTitles("");
-        setFacultyNip("");
-        setFacultySpec("");
-        setFacultyQuote("");
-        setFacultyCategory("DOSEN");
+
+        if (editingFaculty && onFacultyUpdated) {
+          onFacultyUpdated(savedFaculty);
+          showToast("Data & foto dosen berhasil diperbarui.");
+        } else {
+          onFacultyCreated(savedFaculty);
+          showToast("Data SDM / tenaga pengajar baru berhasil didaftarkan.");
+        }
         onClose();
       } else {
-        showToast(result.error || "Gagal mendaftarkan dosen.");
+        showToast(result.error || "Gagal menyimpan data dosen.");
       }
     } catch {
-      showToast("Terjadi kendala saat mendaftarkan dosen.");
+      showToast("Terjadi kendala saat menyimpan data dosen.");
     } finally {
       setIsSubmitting(false);
     }
@@ -297,7 +369,9 @@ export function AdminCreateModal({
                 ? "Edit Berita & Publikasi"
                 : isEditingEvent
                   ? "Edit Agenda Acara"
-                  : "Kelola Berita & Acara Fakultas"}
+                  : isEditingFaculty
+                    ? "Edit Data & Foto Dewan Dosen"
+                    : "Kelola Konten & Dewan Dosen"}
             </h3>
             <p className="text-xs text-[#73655D]">
               {isEditing
@@ -354,111 +428,29 @@ export function AdminCreateModal({
           </div>
         )}
 
-        {/* Form 1: Article */}
+        {/* Form 1: Article -> Redirect to Full-Page Newsroom Editor */}
         {activeTab === "post" && (
-          <form onSubmit={handleSubmitPost} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                Judul Naskah / Publikasi *
-              </label>
-              <input
-                type="text"
-                required
-                value={postTitle}
-                onChange={(e) => setPostTitle(e.target.value)}
-                placeholder="Contoh: Analisis Kepatutan Putusan Peradilan Niaga..."
-                className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-              />
+          <div className="py-6 px-4 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#890C25]/10 text-[#890C25] flex items-center justify-center mx-auto">
+              <FileText className="w-6 h-6" />
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                  Kategori Keilmuan
-                </label>
-                <select
-                  value={postCategory}
-                  onChange={(e) => setPostCategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-                >
-                  <option>Kajian Yuridis</option>
-                  <option>Berita Fakultas</option>
-                  <option>Seminar Nasional</option>
-                  <option>Diskusi Hukum &amp; Advokasi</option>
-                  <option>Warta Kampus</option>
-                  <option>Yurisprudensi &amp; Konstitusi</option>
-                  <option>Hukum Bisnis &amp; Teknologi</option>
-                  <option>Prestasi Mahasiswa</option>
-                  <option>Jurnal &amp; Publikasi Ilmiah</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                  Status Penerbitan
-                </label>
-                <select
-                  value={postStatus}
-                  onChange={(e) =>
-                    setPostStatus(e.target.value as "DRAFT" | "PUBLISHED" | "ARCHIVED")
-                  }
-                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-                >
-                  <option value="PUBLISHED">Langsung Terbit (Aktif)</option>
-                  <option value="DRAFT">Simpan Sebagai Draf</option>
-                  <option value="ARCHIVED">Arsipkan</option>
-                </select>
-              </div>
+            <div className="space-y-1">
+              <h4 className="font-serif text-base font-bold text-[#181A18]">
+                Editor Berita Full-Page (Tiptap)
+              </h4>
+              <p className="text-xs text-[#544942] max-w-sm mx-auto leading-relaxed">
+                Penulisan dan penyuntingan berita kini menggunakan halaman editor penuh agar lebih nyaman untuk menyusun kutipan pasal, gambar sampul, dan tata letak artikel.
+              </p>
             </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                Path / URL Gambar Sampul (Opsional)
-              </label>
-              <input
-                type="text"
-                value={postCoverImage}
-                onChange={(e) => setPostCoverImage(e.target.value)}
-                placeholder="/images/berita/seminar-fakultas-hukum.jpg"
-                className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                Isi Doktrin / Analisis (Sanitasi DOMPurify Aman) *
-              </label>
-              <textarea
-                rows={5}
-                required
-                value={postContent}
-                onChange={(e) => setPostContent(e.target.value)}
-                placeholder="Tuliskan telaah hukum atau analisis komparatif di sini..."
-                className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none font-mono"
-              />
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-3 bg-[#710912] hover:bg-[#48060B] text-white text-xs font-bold rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Menyimpan Naskah...</span>
-                  </>
-                ) : (
-                  <span>
-                    {editingPost
-                      ? "Simpan Perubahan Berita"
-                      : "Simpan & Tayangkan Berita"}
-                  </span>
-                )}
-              </button>
-            </div>
-          </form>
+            <Link
+              href="/admin/berita/baru"
+              onClick={onClose}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-bold rounded-full shadow-sm transition-colors"
+            >
+              <span>Buka Editor Berita Baru</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         )}
 
         {/* Form 2: Event */}
@@ -574,23 +566,84 @@ export function AdminCreateModal({
         {/* Form 3: Faculty */}
         {activeTab === "faculty" && (
           <form onSubmit={handleSubmitFaculty} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                Kategori SDM *
-              </label>
-              <select
-                value={facultyCategory}
-                onChange={(e) =>
-                  setFacultyCategory(
-                    e.target.value as "STRUKTURAL" | "DOSEN" | "STAF"
-                  )
-                }
-                className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-              >
-                <option value="STRUKTURAL">Struktural Hukum (Dekanat &amp; Kaprodi)</option>
-                <option value="DOSEN">Dosen Fakultas Hukum</option>
-                <option value="STAF">Staf &amp; Admin Fakultas</option>
-              </select>
+            {/* Photo Upload & Preview */}
+            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] flex items-center gap-4">
+              <div className="relative w-16 h-20 rounded-xl overflow-hidden border border-[#C28D39]/40 bg-white shrink-0">
+                <Image
+                  src={facultyImage || "/images/jajaran/dekan-fh.jpg"}
+                  alt={facultyName || "Preview Foto"}
+                  fill
+                  sizes="64px"
+                  className="object-cover object-top"
+                />
+              </div>
+              <div className="flex-1 min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                    {isUploadingPhoto ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Mengunggah...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload / Ganti Foto</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleUploadFacultyPhoto}
+                      disabled={isUploadingPhoto}
+                      className="hidden"
+                    />
+                  </label>
+                  <span className="text-[10px] text-[#73655D]">
+                    JPG/PNG/WEBP (Maks. 5 MB)
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={facultyImage}
+                  onChange={(e) => setFacultyImage(e.target.value)}
+                  placeholder="/images/dosen/... atau /uploads/dosen/..."
+                  className="w-full px-3 py-1.5 bg-white border border-[#E2D9C8] rounded-xl text-[11px] text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Kategori SDM *
+                </label>
+                <select
+                  value={facultyCategory}
+                  onChange={(e) =>
+                    setFacultyCategory(
+                      e.target.value as "STRUKTURAL" | "DOSEN" | "STAF"
+                    )
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                >
+                  <option value="STRUKTURAL">Struktural Hukum (Dekanat &amp; Kaprodi)</option>
+                  <option value="DOSEN">Dosen Fakultas Hukum</option>
+                  <option value="STAF">Staf &amp; Admin Fakultas</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Urutan Tampil
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={facultyDisplayOrder}
+                  onChange={(e) => setFacultyDisplayOrder(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                />
+              </div>
             </div>
 
             <div>
@@ -610,27 +663,26 @@ export function AdminCreateModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                  NIP / NIDN *
+                  NIP / NIDN (Opsional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={facultyNip}
                   onChange={(e) => setFacultyNip(e.target.value)}
-                  placeholder="Contoh: 198503142010121003"
+                  placeholder="Kosongkan jika belum ada"
                   className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                  Jabatan Fungsional
+                  Jabatan Fungsional / Struktural
                 </label>
                 <input
                   type="text"
                   value={facultyTitles}
                   onChange={(e) => setFacultyTitles(e.target.value)}
-                  placeholder="Lektor Kepala / Guru Besar"
+                  placeholder="Dekan / Dosen Fakultas Hukum"
                   className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 />
               </div>
@@ -652,6 +704,19 @@ export function AdminCreateModal({
 
             <div>
               <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                Tautan Profil SINTA / Riset (Opsional)
+              </label>
+              <input
+                type="url"
+                value={facultyResearchLink}
+                onChange={(e) => setFacultyResearchLink(e.target.value)}
+                placeholder="https://sinta.kemdikbud.go.id/..."
+                className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
                 Kutipan Dedikasi Riset (Bio Quote)
               </label>
               <textarea
@@ -666,16 +731,20 @@ export function AdminCreateModal({
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploadingPhoto}
                 className="w-full py-3 bg-[#710912] hover:bg-[#48060B] text-white text-xs font-bold rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Mendaftarkan...</span>
+                    <span>Menyimpan...</span>
                   </>
                 ) : (
-                  <span>Daftarkan ke Dewan Pengajar</span>
+                  <span>
+                    {editingFaculty
+                      ? "Simpan Perubahan Dosen"
+                      : "Daftarkan ke Dewan Pengajar"}
+                  </span>
                 )}
               </button>
             </div>

@@ -4,6 +4,8 @@ import { getUpcomingEvents } from "@/lib/dataService";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AgendaListingClient } from "./AgendaListingClient";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Agenda Akademik & Seminar",
   description:

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { initialFaculty } from "@/data/initialData";
@@ -7,7 +8,7 @@ import { authorizePermission } from "@/lib/rbac";
 const createFacultySchema = z.object({
   name: z.string().trim().min(2, "Nama wajib diisi"),
   titles: z.string().trim().optional().default(""),
-  nip: z.string().trim().min(3, "NIP wajib diisi"),
+  nip: z.string().trim().optional().default(""),
   specialization: z.string().trim().min(2, "Spesialisasi wajib diisi"),
   bioQuote: z.string().trim().optional().default(""),
   profileImage: z.string().trim().optional(),
@@ -70,14 +71,19 @@ export async function POST(request: Request) {
       displayOrder,
     } = parsed.data;
 
+    const resolvedNip =
+      nip && nip !== "-"
+        ? nip
+        : `FHUPB-${Date.now().toString().slice(-6)}`;
+
     const f = await prisma.faculty.create({
       data: {
         name,
         titles,
-        nip,
+        nip: resolvedNip,
         specialization,
         bioQuote,
-        profileImage: profileImage || "/images/jajaran/dekan.jpg",
+        profileImage: profileImage || "/images/jajaran/dekan-fh.jpg",
         researchLink: researchLink || null,
         category,
         displayOrder:
@@ -87,6 +93,19 @@ export async function POST(request: Request) {
         isActive: true,
       },
     });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: authResult.user.id,
+        action: "CREATE_FACULTY",
+        entity: "Faculty",
+        entityId: String(f.id),
+        meta: { name: f.name, category: f.category },
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/dosen");
 
     return NextResponse.json({ success: true, data: f });
   } catch (error: unknown) {
