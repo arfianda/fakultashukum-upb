@@ -4,6 +4,18 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+const existingPrisma = globalForPrisma.prisma;
+if (
+  existingPrisma &&
+  (
+    !("leadershipPeriod" in (existingPrisma as unknown as Record<string, unknown>)) ||
+    !("facultyProfile" in (existingPrisma as unknown as Record<string, unknown>))
+  )
+) {
+  void existingPrisma.$disconnect();
+  globalForPrisma.prisma = undefined;
+}
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({

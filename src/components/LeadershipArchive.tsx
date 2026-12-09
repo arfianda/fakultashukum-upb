@@ -27,10 +27,10 @@ export function LeadershipArchive({ className = "" }: LeadershipArchiveProps) {
         </div>
 
         <Link
-          href="/tentang#sejarah"
+          href="/tentang/sejarah-kepemimpinan"
           className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#890C25] hover:text-[#6B081B] border-b border-[#890C25]/40 hover:border-[#C28D39] pb-0.5 transition-colors self-start sm:self-auto group"
         >
-          <span>Lihat Linimasa Sejarah</span>
+          <span>Lihat Sejarah Kepemimpinan</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </div>

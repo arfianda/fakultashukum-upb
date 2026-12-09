@@ -113,7 +113,7 @@ export async function getActiveFaculty(): Promise<FacultyItem[]> {
           id: f.id,
           name: f.name,
           titles: f.titles,
-          nip: f.nip,
+          nip: f.nip || "",
           specialization: f.specialization,
           bioQuote: f.bioQuote,
           profileImage: f.profileImage || "/images/jajaran/dekan.jpg",

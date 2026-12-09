@@ -108,16 +108,82 @@ model Faculty {
   id             Int             @id @default(autoincrement())
   name           String
   titles         String
-  nip            String          @unique
+  nip            String?         @unique
   specialization String
   bioQuote       String          @db.Text
   profileImage   String?
   researchLink   String?
   category       FacultyCategory @default(DOSEN)
-  displayOrder   Int             @default(0)
-  isActive       Boolean         @default(true)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  displayOrder      Int                @default(0)
+  isActive          Boolean            @default(true)
+  leadershipMembers LeadershipMember[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+model LeadershipPeriod {
+  id           String             @id @default(cuid())
+  label        String
+  startDate    DateTime?
+  endDate      DateTime?
+  isCurrent    Boolean            @default(false)
+  description  String?            @db.Text
+  displayOrder Int                @default(0)
+  members      LeadershipMember[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model LeadershipMember {
+  id             String           @id @default(cuid())
+  periodId       String
+  period         LeadershipPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  facultyId      Int?
+  faculty        Faculty?         @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  roleTitle      String
+  displayOrder   Int              @default(1)
+  customName     String?
+  customNip      String?
+  customPhotoUrl String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model FacultyProfile {
+  id                 String   @id @default("main")
+  heroEyebrow        String   @default("PROFIL & IDENTITAS INSTITUSI")
+  heroTitle          String   @default("Tentang Fakultas Hukum Universitas Pelita Bangsa")
+  heroSubtitle       String   @db.Text
+  deanMessageTitle   String   @default("Amanat Dekan Fakultas Hukum")
+  deanMessageBody    String   @db.Text
+  deanSignatureName  String   @default("Dekan Fakultas Hukum")
+  deanSignatureRole  String   @default("Fakultas Hukum Universitas Pelita Bangsa")
+  visionText         String   @db.Text
+  historyTitle       String   @default("Sejarah Fakultas Hukum")
+  historySubtitle    String   @db.Text
+  historyIntroBox    String   @db.Text
+  contactPhone       String?
+  contactWhatsappUrl String?
+  updatedAt          DateTime @updatedAt
+}
+
+model FacultyMission {
+  id           String @id @default(cuid())
+  code         String
+  title        String
+  description  String @db.Text
+  displayOrder Int    @default(1)
+}
+
+model HistoryMilestone {
+  id           String  @id @default(cuid())
+  periodLabel  String
+  phaseBadge   String
+  title        String
+  description  String  @db.Text
+  leaders      Json
+  isCurrent    Boolean @default(false)
+  displayOrder Int     @default(1)
 }
 
 enum KlbhStage {

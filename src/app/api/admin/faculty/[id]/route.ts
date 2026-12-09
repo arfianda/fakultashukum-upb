@@ -7,7 +7,7 @@ import { authorizePermission } from "@/lib/rbac";
 const updateFacultySchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").optional(),
   titles: z.string().trim().optional(),
-  nip: z.string().trim().min(1, "NIP tidak boleh kosong").optional(),
+  nip: z.string().trim().optional().nullable(),
   specialization: z.string().trim().min(2, "Spesialisasi minimal 2 karakter").optional(),
   bioQuote: z.string().trim().optional(),
   profileImage: z.string().trim().optional().nullable(),
@@ -60,7 +60,7 @@ export async function PATCH(
     const data: {
       name?: string;
       titles?: string;
-      nip?: string;
+      nip?: string | null;
       specialization?: string;
       bioQuote?: string;
       profileImage?: string | null;
@@ -72,7 +72,7 @@ export async function PATCH(
 
     if (parsed.data.name !== undefined) data.name = parsed.data.name;
     if (parsed.data.titles !== undefined) data.titles = parsed.data.titles;
-    if (parsed.data.nip !== undefined) data.nip = parsed.data.nip;
+    if (parsed.data.nip !== undefined) data.nip = parsed.data.nip || null;
     if (parsed.data.specialization !== undefined) {
       data.specialization = parsed.data.specialization;
     }

@@ -16,9 +16,11 @@ import {
   LogOut,
   ChevronRight,
   ExternalLink,
+  Landmark,
+  BookOpen,
 } from "lucide-react";
 
-export type AdminViewType = "overview" | "articles" | "agenda" | "faculty" | "klbh" | "security";
+export type AdminViewType = "overview" | "articles" | "agenda" | "faculty" | "leadership" | "profile" | "klbh" | "security";
 
 interface AdminSidebarProps {
   activeView?: AdminViewType;
@@ -28,6 +30,7 @@ interface AdminSidebarProps {
   postCount?: number;
   eventCount?: number;
   facultyCount?: number;
+  leadershipCount?: number;
   klbhCount?: number;
   userRole?: string;
 }
@@ -40,6 +43,7 @@ export function AdminSidebar({
   postCount = 0,
   eventCount = 0,
   facultyCount = 0,
+  leadershipCount = 0,
   klbhCount = 0,
   userRole = "SUPER_ADMIN",
 }: AdminSidebarProps) {
@@ -96,6 +100,20 @@ export function AdminSidebar({
       label: "Dewan Dosen",
       icon: Users,
       badge: facultyCount > 0 ? facultyCount : null,
+      roles: allRoles,
+    },
+    {
+      id: "leadership" as AdminViewType,
+      label: "Struktural & Sejarah",
+      icon: Landmark,
+      badge: leadershipCount > 0 ? leadershipCount : null,
+      roles: allRoles,
+    },
+    {
+      id: "profile" as AdminViewType,
+      label: "Profil & Sejarah",
+      icon: BookOpen,
+      badge: null,
       roles: allRoles,
     },
     {

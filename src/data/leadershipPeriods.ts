@@ -66,15 +66,28 @@ export const HISTORY_MILESTONES: HistoryMilestone[] = [
     icon: Landmark,
   },
   {
-    id: "fh-berjalan-2025",
-    period: "Oktober 2025 – Sekarang",
+    id: "fh-transisi-okt-des-2025",
+    period: "Oktober – Desember 2025",
+    badge: "Periode Transisi (FH)",
+    title: "Penguatan Tata Kelola & Struktur Dekanat",
+    description:
+      "Struktural Dekanat dan Program Studi Ilmu Hukum Fakultas Hukum Universitas Pelita Bangsa pada periode Oktober – Desember 2025.",
+    leaders: [
+      { role: "Dekan", name: "Muhammad Zulkarnaen Dharmawi, S.H., MH" },
+      { role: "Wakil Dekan", name: "Dr. Hj. R.R.Wening Ken Widodasih, S.H., M.M" },
+      { role: "Kaprodi", name: "Dr. Wulan Windiarti, S.H., M.H" },
+    ],
+    icon: Award,
+  },
+  {
+    id: "fh-berjalan-2026",
+    period: "November 2026 – Sekarang",
     badge: "Periode Berjalan (FH)",
     title: "Penguatan Tata Kelola & Pengembangan Fakultas",
     description:
       "Fakultas Hukum terus memperluas jejaring, kualitas tridarma perguruan tinggi, serta tata kelola fakultas di bawah jajaran pimpinan saat ini.",
     leaders: [
       { role: "Dekan", name: "Muhammad Zulkarnaen Dharmawi, S.H., MH" },
-      { role: "Wakil Dekan", name: "Dr. Hj. R.R.Wening Ken Widodasih, S.H., M.M" },
       { role: "Kaprodi", name: "Dr. Wulan Windiarti, S.H., M.H" },
     ],
     icon: Award,

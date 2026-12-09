@@ -4,40 +4,53 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ExternalLink, Landmark } from "lucide-react";
+import { ArrowRight, ExternalLink, History, Landmark } from "lucide-react";
 import { FacultyItem } from "@/data/initialData";
-import { CURRENT_LEADERSHIP_PERIOD } from "@/data/leadershipPeriods";
+import type { LeadershipPeriodDTO } from "@/lib/leadershipService";
 import { LeadershipArchive } from "@/components/LeadershipArchive";
 
-function createLocalFacultySlug(name: string, fallbackTitle?: string): string {
-  const source =
-    name && name.trim().length > 0
-      ? name.trim()
-      : fallbackTitle || "jajaran-fakultas-hukum";
-  return source
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
+interface NormalizedLeaderCard {
+  id: string;
+  displayName: string;
+  displayRole: string;
+  nip: string | null;
+  photoUrl: string;
+  profileHref: string | null;
+  researchLink: string | null;
 }
 
 export function HomeLeadershipTeaser({
-  faculty,
+  currentPeriod,
   className = "bg-[#F6F5F2]",
 }: {
-  faculty: FacultyItem[];
+  faculty?: FacultyItem[];
+  currentPeriod?: LeadershipPeriodDTO | null;
   className?: string;
 }) {
-  const struktural = faculty.filter((f) => f.category === "struktural");
-  const leaders = (struktural.length > 0 ? struktural : faculty).slice(0, 4);
+  const leaders: NormalizedLeaderCard[] = (currentPeriod?.members ?? []).map(
+    (member) => ({
+      id: member.id,
+      displayName: member.displayName,
+      displayRole: member.roleTitle,
+      nip: member.displayNip,
+      photoUrl: member.displayPhotoUrl,
+      profileHref: member.facultySlug ? `/dosen/${member.facultySlug}` : null,
+      researchLink: member.researchLink,
+    })
+  );
 
-  if (leaders.length === 0) return null;
+  if (!currentPeriod || leaders.length === 0) return null;
 
-  const gridColsClass =
-    leaders.length <= 2
-      ? "grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto"
+  const periodLabel = currentPeriod.label;
+
+  const gridLayoutClass =
+    leaders.length === 1
+      ? "grid-cols-1 max-w-md mx-auto gap-8"
+      : leaders.length === 2
+      ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-8"
       : leaders.length === 3
-      ? "grid-cols-1 sm:grid-cols-3 max-w-5xl mx-auto"
-      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+      ? "grid-cols-1 md:grid-cols-3 gap-6"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6";
 
   return (
     <section
@@ -56,34 +69,50 @@ export function HomeLeadershipTeaser({
             <h2 className="font-serif text-3xl sm:text-4xl text-[#181A18] font-normal tracking-tight">
               Kepemimpinan Akademik
             </h2>
-            {CURRENT_LEADERSHIP_PERIOD && (
+            {periodLabel && (
               <p className="text-xs sm:text-sm text-[#544942] mt-1.5">
                 Periode Berjalan:{" "}
                 <span className="font-semibold text-[#181A18]">
-                  {CURRENT_LEADERSHIP_PERIOD.period}
+                  {periodLabel}
                 </span>
               </p>
             )}
           </div>
 
-          <Link
-            href="/dosen"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm hover:shadow-md group self-start md:self-auto"
-          >
-            <span>Lihat Seluruh Dosen &amp; Staf</span>
-            <ArrowRight className="w-4 h-4 text-[#EFE5D2] group-hover:translate-x-1 transition-transform" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+            <Link
+              href="/tentang/sejarah-kepemimpinan"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#FAF7F2] text-[#890C25] border border-[#D6D2C9] hover:border-[#890C25]/50 text-xs font-bold uppercase tracking-wider transition-all shadow-xs group"
+            >
+              <History className="w-3.5 h-3.5 text-[#C28D39]" />
+              <span>Sejarah Kepemimpinan</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+
+            <Link
+              href="/dosen"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm hover:shadow-md group"
+            >
+              <span>Lihat Seluruh Dosen &amp; Staf</span>
+              <ArrowRight className="w-4 h-4 text-[#EFE5D2] group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
         </div>
 
-        {/* 1-Row Uniform Leadership Grid */}
-        <div className={`grid ${gridColsClass} gap-6`}>
+        {/* Adaptive Leadership Grid */}
+        <div className={`grid ${gridLayoutClass}`}>
           {leaders.map((leader, idx) => {
-            const hasName = Boolean(leader.name && leader.name.trim().length > 0);
-            const displayName = hasName ? leader.name : leader.titles;
-            const displayRole = hasName
-              ? leader.titles
-              : "Pimpinan Fakultas Hukum UPB";
-            const slug = createLocalFacultySlug(leader.name, leader.titles);
+            const cardImage = (
+              <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E4E1DB] overflow-hidden">
+                <Image
+                  src={leader.photoUrl}
+                  alt={leader.displayName}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
+                />
+              </div>
+            );
 
             return (
               <motion.article
@@ -100,17 +129,13 @@ export function HomeLeadershipTeaser({
                 className="bg-white border border-[#E4E1DB] hover:border-[#890C25]/50 transition-all shadow-xs hover:shadow-md flex flex-col justify-between group overflow-hidden"
               >
                 <div>
-                  <Link href={`/dosen/${slug}`} className="block">
-                    <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E4E1DB] overflow-hidden">
-                      <Image
-                        src={leader.profileImage || "/images/jajaran/dekan.jpg"}
-                        alt={displayName}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
-                      />
-                    </div>
-                  </Link>
+                  {leader.profileHref ? (
+                    <Link href={leader.profileHref} className="block">
+                      {cardImage}
+                    </Link>
+                  ) : (
+                    cardImage
+                  )}
 
                   <div className="p-5">
                     <span className="inline-block text-[10px] font-bold text-[#C28D39] uppercase tracking-wider mb-1.5">
@@ -118,25 +143,38 @@ export function HomeLeadershipTeaser({
                         ? `NIP. ${leader.nip}`
                         : "STRUKTURAL FAKULTAS"}
                     </span>
-                    <Link href={`/dosen/${slug}`} className="block">
-                      <h3 className="font-serif text-lg font-semibold text-[#181A18] group-hover:text-[#890C25] transition-colors leading-snug mb-1.5">
-                        {displayName}
+                    {leader.profileHref ? (
+                      <Link href={leader.profileHref} className="block">
+                        <h3 className="font-serif text-lg font-semibold text-[#181A18] group-hover:text-[#890C25] transition-colors leading-snug mb-1.5">
+                          {leader.displayName}
+                        </h3>
+                      </Link>
+                    ) : (
+                      <h3 className="font-serif text-lg font-semibold text-[#181A18] leading-snug mb-1.5">
+                        {leader.displayName}
                       </h3>
-                    </Link>
+                    )}
                     <p className="text-xs font-medium text-[#544942] leading-snug line-clamp-2">
-                      {displayRole}
+                      {leader.displayRole}
                     </p>
                   </div>
                 </div>
 
                 <div className="px-5 py-3.5 border-t border-[#F4ECE1] flex items-center justify-between bg-[#FAF7F2]/60">
-                  <Link
-                    href={`/dosen/${slug}`}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#890C25] hover:text-[#6B081B]"
-                  >
-                    <span>Profil</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </Link>
+                  {leader.profileHref ? (
+                    <Link
+                      href={leader.profileHref}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#890C25] hover:text-[#6B081B]"
+                    >
+                      <span>Profil</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </Link>
+                  ) : (
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#73655D]">
+                      Pejabat Struktural
+                    </span>
+                  )}
+
                   {leader.researchLink && (
                     <a
                       href={leader.researchLink}

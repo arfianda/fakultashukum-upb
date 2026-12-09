@@ -6,6 +6,8 @@ import {
   toJakartaDateIso,
   formatJakartaTime,
 } from "@/lib/admin-dashboard";
+import { getAllLeadershipPeriods } from "@/lib/leadershipService";
+import { getAboutPageData } from "@/lib/profileService";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import {
   PostItem,
@@ -26,6 +28,8 @@ export default async function AdminDashboardPage() {
     dbEventsRaw,
     dbFacultyRaw,
     dbKlbhRaw,
+    leadershipPeriods,
+    aboutData,
   ] = await Promise.all([
     getAdminDashboardSummary(),
     prisma.post.findMany({
@@ -49,6 +53,8 @@ export default async function AdminDashboardPage() {
     prisma.klbhCase.findMany({
       orderBy: [{ filingDate: "desc" }, { createdAt: "desc" }],
     }),
+    getAllLeadershipPeriods(),
+    getAboutPageData(),
   ]);
 
   const dbPosts: PostItem[] = dbPostsRaw.map((p) => {
@@ -101,7 +107,7 @@ export default async function AdminDashboardPage() {
     id: f.id,
     name: f.name,
     titles: f.titles,
-    nip: f.nip,
+    nip: f.nip || "",
     specialization: f.specialization,
     bioQuote: f.bioQuote,
     profileImage: f.profileImage || "/images/jajaran/dekan-fh.jpg",
@@ -153,6 +159,8 @@ export default async function AdminDashboardPage() {
       initialDbEvents={dbEvents}
       initialDbFaculty={dbFaculty}
       initialDbKlbhCases={dbKlbhCases}
+      initialLeadershipPeriods={leadershipPeriods}
+      initialAboutData={aboutData}
     />
   );
 }

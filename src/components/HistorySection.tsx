@@ -5,6 +5,10 @@ import Link from "next/link";
 import {
   UserCheck,
   ArrowRight,
+  BookOpen,
+  Building2,
+  Landmark,
+  Award,
 } from "lucide-react";
 import {
   HISTORY_HEADER,
@@ -12,10 +16,49 @@ import {
   type LeadershipMember,
   type HistoryMilestone,
 } from "@/data/leadershipPeriods";
+import type { HistoryMilestoneDTO } from "@/lib/profileService";
 
 export { HISTORY_HEADER, HISTORY_MILESTONES, type LeadershipMember, type HistoryMilestone };
 
-export function HistorySection() {
+interface HistorySectionProps {
+  header?: {
+    kicker?: string;
+    title: string;
+    subtitle: string;
+    intro: string;
+  };
+  milestones?: HistoryMilestoneDTO[];
+}
+
+function getMilestoneIcon(isCurrent: boolean, index: number) {
+  if (isCurrent) return Award;
+  if (index === 0) return BookOpen;
+  if (index === 1) return Building2;
+  if (index === 2) return Landmark;
+  return Award;
+}
+
+export function HistorySection({ header, milestones }: HistorySectionProps = {}) {
+  const activeHeader = {
+    kicker: header?.kicker || HISTORY_HEADER.kicker,
+    title: header?.title || HISTORY_HEADER.title,
+    subtitle: header?.subtitle || HISTORY_HEADER.subtitle,
+    intro: header?.intro || HISTORY_HEADER.intro,
+  };
+
+  const normalizedMilestones =
+    milestones && milestones.length > 0
+      ? milestones.map((m, idx) => ({
+          id: m.id,
+          period: m.periodLabel,
+          badge: m.phaseBadge,
+          title: m.title,
+          description: m.description,
+          leaders: m.leaders,
+          isCurrent: m.isCurrent,
+          icon: getMilestoneIcon(m.isCurrent, idx),
+        }))
+      : HISTORY_MILESTONES;
   return (
     <section
       id="sejarah"
@@ -27,19 +70,19 @@ export function HistorySection() {
         <div className="max-w-4xl mx-auto text-center mb-14 lg:mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FAF7F2] border border-[#E2D9C8] text-[#710912] text-[10px] font-bold uppercase tracking-widest mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#C28D39]" />
-            <span>{HISTORY_HEADER.kicker}</span>
+            <span>{activeHeader.kicker}</span>
           </div>
 
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#0D0D0D] font-normal tracking-tight mb-3">
-            {HISTORY_HEADER.title}
+            {activeHeader.title}
           </h2>
 
           <p className="font-serif italic text-base sm:text-lg text-[#710912] mb-6 leading-relaxed">
-            {HISTORY_HEADER.subtitle}
+            {activeHeader.subtitle}
           </p>
 
           <p className="text-xs sm:text-sm md:text-base text-[#544942] leading-relaxed font-light bg-[#FAF7F2] border border-[#E2D9C8] rounded-3xl p-6 sm:p-8 text-left sm:text-center shadow-2xs">
-            {HISTORY_HEADER.intro}
+            {activeHeader.intro}
           </p>
         </div>
 
@@ -52,7 +95,7 @@ export function HistorySection() {
           />
 
           <div className="space-y-8 lg:space-y-12">
-            {HISTORY_MILESTONES.map((milestone, index) => {
+            {normalizedMilestones.map((milestone, index) => {
               const Icon = milestone.icon;
               const isEven = index % 2 === 0;
 

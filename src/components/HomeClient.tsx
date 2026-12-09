@@ -11,16 +11,19 @@ import { HomeLeadershipTeaser } from "@/components/HomeLeadershipTeaser";
 import { HomeAdmissionCta } from "@/components/HomeAdmissionCta";
 import { UpbConnectWithUs } from "@/components/UpbConnectWithUs";
 import { PostItem, EventItem, FacultyItem } from "@/data/initialData";
+import type { LeadershipPeriodDTO } from "@/lib/leadershipService";
 import { useAdmission } from "@/context/AdmissionContext";
 
 export function HomeClient({
   posts,
   events,
   faculty,
+  currentLeadershipPeriod,
 }: {
   posts: PostItem[];
   events: EventItem[];
   faculty: FacultyItem[];
+  currentLeadershipPeriod?: LeadershipPeriodDTO | null;
 }) {
   const { openAdmission } = useAdmission();
 
@@ -45,7 +48,11 @@ export function HomeClient({
       <DeanCreed className="bg-white" />
 
       {/* 7. Jajaran Pimpinan Fakultas - Teaser 1 baris (bg #F6F5F2) */}
-      <HomeLeadershipTeaser faculty={faculty} className="bg-[#F6F5F2]" />
+      <HomeLeadershipTeaser
+        faculty={faculty}
+        currentPeriod={currentLeadershipPeriod}
+        className="bg-[#F6F5F2]"
+      />
 
       {/* 8. Banner CTA Pendaftaran + Strip Komunitas Kampus sebelum Footer */}
       <HomeAdmissionCta onOpenAdmission={openAdmission} />

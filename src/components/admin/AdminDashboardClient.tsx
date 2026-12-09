@@ -15,7 +15,11 @@ import { AdminOverviewView } from "@/components/admin/AdminOverviewView";
 import { AdminArticlesView } from "@/components/admin/AdminArticlesView";
 import { AdminAgendaView } from "@/components/admin/AdminAgendaView";
 import { AdminFacultyView } from "@/components/admin/AdminFacultyView";
+import { AdminLeadershipView } from "@/components/admin/AdminLeadershipView";
+import { AdminProfileView } from "@/components/admin/AdminProfileView";
 import { AdminKlbhView } from "@/components/admin/AdminKlbhView";
+import type { LeadershipPeriodDTO } from "@/lib/leadershipService";
+import type { AboutPageDataDTO } from "@/lib/profileService";
 import { AdminSecurityView } from "@/components/admin/AdminSecurityView";
 import { AdminCreateModal } from "@/components/admin/AdminCreateModal";
 import { AdminSearchModal } from "@/components/admin/AdminSearchModal";
@@ -49,6 +53,8 @@ interface AdminDashboardClientProps {
   initialDbEvents?: EventItem[];
   initialDbFaculty?: FacultyItem[];
   initialDbKlbhCases?: KlbhCaseItem[];
+  initialLeadershipPeriods?: LeadershipPeriodDTO[];
+  initialAboutData?: AboutPageDataDTO;
 }
 
 export function AdminDashboardClient({
@@ -59,6 +65,8 @@ export function AdminDashboardClient({
   initialDbEvents,
   initialDbFaculty,
   initialDbKlbhCases,
+  initialLeadershipPeriods,
+  initialAboutData,
 }: AdminDashboardClientProps) {
   const [activeView, setActiveView] = useState<AdminViewType>("overview");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -73,6 +81,32 @@ export function AdminDashboardClient({
   const [events, setEvents] = useState<EventItem[]>(initialDbEvents ?? []);
   const [faculty, setFaculty] = useState<FacultyItem[]>(initialDbFaculty ?? initialFaculty);
   const [klbhCases, setKlbhCases] = useState<KlbhCaseItem[]>(initialDbKlbhCases ?? []);
+  const [leadershipPeriods, setLeadershipPeriods] = useState<LeadershipPeriodDTO[]>(
+    initialLeadershipPeriods ?? []
+  );
+  const [aboutData, setAboutData] = useState<AboutPageDataDTO>(
+    initialAboutData ?? {
+      profile: {
+        id: "main",
+        heroEyebrow: "PROFIL & IDENTITAS INSTITUSI",
+        heroTitle: "Tentang Fakultas Hukum Universitas Pelita Bangsa",
+        heroSubtitle: "",
+        deanMessageTitle: "Amanat Dekan Fakultas Hukum",
+        deanMessageBody: "",
+        deanSignatureName: "Dekan Fakultas Hukum",
+        deanSignatureRole: "Fakultas Hukum Universitas Pelita Bangsa",
+        visionText: "",
+        historyTitle: "Sejarah Fakultas Hukum",
+        historySubtitle: "",
+        historyIntroBox: "",
+        contactPhone: null,
+        contactWhatsappUrl: null,
+        updatedAt: "",
+      },
+      missions: [],
+      milestones: [],
+    }
+  );
   const [summary, setSummary] = useState<DashboardSummary>(dashboardSummary);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -313,6 +347,7 @@ export function AdminDashboardClient({
         postCount={totalBerita}
         eventCount={totalAgenda}
         facultyCount={faculty.length}
+        leadershipCount={leadershipPeriods.length}
         klbhCount={activeKlbhCount}
         userRole={currentUser.role}
       />
@@ -464,6 +499,23 @@ export function AdminDashboardClient({
               }}
               onDeleteFaculty={handleDeleteFaculty}
               onOpenCreateModal={() => openCreateModal("faculty")}
+            />
+          )}
+
+          {activeView === "leadership" && (
+            <AdminLeadershipView
+              periods={leadershipPeriods}
+              setPeriods={setLeadershipPeriods}
+              faculty={faculty}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeView === "profile" && (
+            <AdminProfileView
+              aboutData={aboutData}
+              setAboutData={setAboutData}
+              onShowToast={showToast}
             />
           )}
 

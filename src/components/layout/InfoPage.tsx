@@ -16,8 +16,19 @@ import {
 import { PageHeader } from "@/components/layout/PageHeader";
 import { InfoPageData } from "@/data/pagesData";
 
-export function InfoPage({ data }: { data: InfoPageData }) {
+export function InfoPage({
+  data,
+  contactPhone,
+  contactWhatsappUrl,
+}: {
+  data: InfoPageData;
+  contactPhone?: string | null;
+  contactWhatsappUrl?: string | null;
+}) {
   const pathname = usePathname();
+  const displayPhone = contactPhone?.trim() || "(021) 2851 8181";
+  const displayWhatsappUrl =
+    contactWhatsappUrl?.trim() || "https://wa.me/6281290008801";
 
   return (
     <div>
@@ -262,12 +273,12 @@ export function InfoPage({ data }: { data: InfoPageData }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-[#710912] shrink-0" />
-                  <span>(021) 2851 8181</span>
+                  <span>{displayPhone}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MessageCircle className="w-3.5 h-3.5 text-[#710912] shrink-0" />
                   <a
-                    href="https://wa.me/6281290008801"
+                    href={displayWhatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline hover:text-[#710912] inline-flex items-center gap-1"

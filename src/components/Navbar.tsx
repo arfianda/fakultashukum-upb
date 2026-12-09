@@ -24,6 +24,7 @@ import {
   Info,
   Phone,
   LogIn,
+  History,
 } from "lucide-react";
 import { AudiencePortalModal, AudienceType } from "@/components/AudiencePortalModal";
 import { LoginPortalModal } from "@/components/LoginPortalModal";
@@ -335,6 +336,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
             { label: "Struktural Hukum", href: "/dosen?kategori=struktural" },
             { label: "Dosen Fakultas Hukum", href: "/dosen?kategori=dosen" },
             { label: "Staf & Admin Fakultas", href: "/dosen?kategori=staf" },
+            { label: "Sejarah Kepemimpinan", href: "/tentang/sejarah-kepemimpinan" },
           ],
         },
       ],
@@ -552,6 +554,12 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                                   label: "Staf & Admin Fakultas",
                                   desc: "Sekretariat dekanat, admin fakultas, dan tenaga kependidikan.",
                                   icon: Building2,
+                                },
+                                {
+                                  href: "/tentang/sejarah-kepemimpinan",
+                                  label: "Sejarah Kepemimpinan",
+                                  desc: "Periode berjalan dan arsip estafet kepemimpinan fakultas.",
+                                  icon: History,
                                 },
                               ].map((subItem) => {
                                 const SubIcon = subItem.icon;
