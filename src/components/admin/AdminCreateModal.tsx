@@ -98,12 +98,22 @@ export function AdminCreateModal({
     editingFaculty?.titles || "Dosen Fakultas Hukum"
   );
   const [facultyNip, setFacultyNip] = useState(editingFaculty?.nip || "");
+  const [facultyNidn, setFacultyNidn] = useState(editingFaculty?.nidn || "");
+  const [facultyFunctionalRank, setFacultyFunctionalRank] = useState(
+    editingFaculty?.functionalRank || ""
+  );
+  const [facultyEmploymentType, setFacultyEmploymentType] = useState(
+    editingFaculty?.employmentType || "DOSEN_TETAP"
+  );
+  const [facultyAcademicNote, setFacultyAcademicNote] = useState(
+    editingFaculty?.academicNote || ""
+  );
   const [facultySpec, setFacultySpec] = useState(
     editingFaculty?.specialization || "Dosen Fakultas Hukum Universitas Pelita Bangsa"
   );
   const [facultyQuote, setFacultyQuote] = useState(editingFaculty?.bioQuote || "");
   const [facultyImage, setFacultyImage] = useState(
-    editingFaculty?.profileImage || "/images/jajaran/dekan-fh.jpg"
+    editingFaculty?.profileImage || ""
   );
   const [facultyResearchLink, setFacultyResearchLink] = useState(
     editingFaculty?.researchLink || ""
@@ -300,9 +310,13 @@ export function AdminCreateModal({
           name: facultyName,
           titles: facultyTitles,
           nip: facultyNip,
+          nidn: facultyNidn.trim() || null,
+          functionalRank: facultyFunctionalRank.trim() || null,
+          employmentType: facultyEmploymentType || "DOSEN_TETAP",
+          academicNote: facultyAcademicNote.trim() || null,
           specialization: facultySpec,
           bioQuote: facultyQuote,
-          profileImage: facultyImage.trim() || "/images/jajaran/dekan-fh.jpg",
+          profileImage: facultyImage.trim() || null,
           researchLink: facultyResearchLink.trim() || null,
           category: facultyCategory,
           displayOrder: parseInt(facultyDisplayOrder, 10) || 0,
@@ -321,12 +335,17 @@ export function AdminCreateModal({
           name: result.data.name ?? facultyName,
           titles: result.data.titles ?? facultyTitles,
           nip: result.data.nip ?? facultyNip,
+          nidn: result.data.nidn ?? (facultyNidn.trim() || null),
+          functionalRank:
+            result.data.functionalRank ?? (facultyFunctionalRank.trim() || null),
+          employmentType:
+            result.data.employmentType ?? facultyEmploymentType,
+          academicNote:
+            result.data.academicNote ?? (facultyAcademicNote.trim() || null),
           specialization: result.data.specialization ?? facultySpec,
           bioQuote: result.data.bioQuote ?? facultyQuote,
           profileImage:
-            result.data.profileImage ||
-            facultyImage.trim() ||
-            "/images/jajaran/dekan-fh.jpg",
+            result.data.profileImage || facultyImage.trim() || "",
           researchLink: result.data.researchLink || undefined,
           displayOrder: result.data.displayOrder ?? (parseInt(facultyDisplayOrder, 10) || 0),
           isActive: result.data.isActive ?? editingFaculty?.isActive ?? true,
@@ -663,20 +682,20 @@ export function AdminCreateModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                  NIP / NIDN (Opsional)
+                  NIDN / NUPTK
                 </label>
                 <input
                   type="text"
-                  value={facultyNip}
-                  onChange={(e) => setFacultyNip(e.target.value)}
-                  placeholder="Kosongkan jika belum ada"
+                  value={facultyNidn}
+                  onChange={(e) => setFacultyNidn(e.target.value)}
+                  placeholder="Contoh: 0412038402"
                   className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                  Jabatan Fungsional / Struktural
+                  Jabatan Struktural / Peran
                 </label>
                 <input
                   type="text"
@@ -685,6 +704,55 @@ export function AdminCreateModal({
                   placeholder="Dekan / Dosen Fakultas Hukum"
                   className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Jabatan Fungsional
+                </label>
+                <select
+                  value={facultyFunctionalRank}
+                  onChange={(e) => setFacultyFunctionalRank(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                >
+                  <option value="">(Belum ada)</option>
+                  <option value="Tenaga Pendidik">Tenaga Pendidik</option>
+                  <option value="Asisten Ahli">Asisten Ahli</option>
+                  <option value="Lektor">Lektor</option>
+                  <option value="Lektor Kepala">Lektor Kepala</option>
+                  <option value="Guru Besar">Guru Besar</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Status Dosen
+                </label>
+                <select
+                  value={facultyEmploymentType}
+                  onChange={(e) => setFacultyEmploymentType(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                >
+                  <option value="DOSEN_TETAP">Dosen Tetap</option>
+                  <option value="DOSEN_TIDAK_TETAP">Dosen Tidak Tetap</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Catatan Akademik
+                </label>
+                <select
+                  value={facultyAcademicNote}
+                  onChange={(e) => setFacultyAcademicNote(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                >
+                  <option value="">(Tidak ada)</option>
+                  <option value="Doktor">Doktor</option>
+                  <option value="Studi Lanjut">Studi Lanjut</option>
+                </select>
               </div>
             </div>
 

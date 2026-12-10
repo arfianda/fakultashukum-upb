@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Pause, Play, Scale } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 
 export function Hero({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
   const [isPlaying, setIsPlaying] = useState(true);
@@ -57,30 +57,8 @@ export function Hero({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
         <div className="absolute inset-0 bg-gradient-to-r from-[#181A18]/65 via-transparent to-[#181A18]/65 pointer-events-none" />
       </div>
 
-      {/* Hero Content: Institutional Crest, Pill Badge, Editorial Serif Headline, Subtitle, and Crimson Pill CTA */}
+      {/* Hero Content: Editorial Serif Headline, Subtitle, and Crimson Pill CTA */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 lg:pt-36 pb-16 sm:pb-20 lg:pb-24 w-full flex flex-col items-center justify-center my-auto">
-        {/* Institutional Crest Mark */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/25 flex items-center justify-center text-[#EFE5D2] shadow-md mb-4"
-          aria-hidden="true"
-        >
-          <Scale className="w-5 h-5" />
-        </motion.div>
-
-        {/* Pill Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs text-[#EFE5D2] shadow-sm mb-6"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C28D39]" />
-          <span className="font-medium tracking-wide">Pusat Keunggulan Hukum &amp; Litigasi Terkemuka</span>
-        </motion.div>
-
         {/* Monumental Editorial Serif Headline */}
         <motion.h1
           initial={{ opacity: 0, y: 16 }}

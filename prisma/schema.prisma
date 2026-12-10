@@ -105,15 +105,19 @@ enum FacultyCategory {
 }
 
 model Faculty {
-  id             Int             @id @default(autoincrement())
-  name           String
-  titles         String
-  nip            String?         @unique
-  specialization String
-  bioQuote       String          @db.Text
-  profileImage   String?
-  researchLink   String?
-  category       FacultyCategory @default(DOSEN)
+  id                Int                @id @default(autoincrement())
+  name              String
+  titles            String
+  nip               String?            @unique
+  nidn              String?
+  functionalRank    String?
+  employmentType    String?            @default("DOSEN_TETAP")
+  academicNote      String?
+  specialization    String
+  bioQuote          String             @db.Text
+  profileImage      String?
+  researchLink      String?
+  category          FacultyCategory    @default(DOSEN)
   displayOrder      Int                @default(0)
   isActive          Boolean            @default(true)
   leadershipMembers LeadershipMember[]
@@ -210,4 +214,34 @@ model KlbhCase {
   filingDate       DateTime    @default(now())
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
+}
+
+model Facility {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  description String   @db.Text
+  imageUrl    String
+  location    String?
+  capacity    String?
+  order       Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model StudyCenter {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   @default("PUSAT_STUDI")
+  description String   @db.Text
+  imageUrl    String
+  focusAreas  String   @db.Text
+  coordinator String?
+  ctaLabel    String?
+  ctaLink     String?
+  order       Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { syncFacultyFromActiveLeadership } from "@/lib/leadershipSync";
 
 export interface LeadershipFacultySummary {
   id: number;
@@ -126,7 +127,10 @@ export async function ensureLeadershipSeeded(): Promise<void> {
   seedPromise = (async () => {
     try {
       const existingCount = await prisma.leadershipPeriod.count();
-      if (existingCount > 0) return;
+      if (existingCount > 0) {
+        await syncFacultyFromActiveLeadership();
+        return;
+      }
 
       const allFaculty = await prisma.faculty.findMany({
         select: { id: true, name: true, nip: true },
@@ -178,12 +182,12 @@ export async function ensureLeadershipSeeded(): Promise<void> {
 
         await tx.leadershipPeriod.create({
           data: {
-            label: "Oktober – Desember 2025",
+            label: "Oktober 2025 – November 2026",
             startDate: new Date("2025-10-01T00:00:00.000Z"),
-            endDate: new Date("2025-12-31T00:00:00.000Z"),
+            endDate: new Date("2026-11-30T00:00:00.000Z"),
             isCurrent: false,
             description:
-              "Struktural Dekanat dan Program Studi Ilmu Hukum periode transisi Oktober – Desember 2025.",
+              "Struktural Dekanat dan Program Studi Ilmu Hukum periode Oktober 2025 – November 2026.",
             displayOrder: 2,
             members: {
               create: [
@@ -210,6 +214,8 @@ export async function ensureLeadershipSeeded(): Promise<void> {
           },
         });
       });
+
+      await syncFacultyFromActiveLeadership();
     } finally {
       seedPromise = null;
     }

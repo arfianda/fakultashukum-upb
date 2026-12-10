@@ -2,6 +2,8 @@ import React from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFacultyData } from "@/lib/dataService";
+import { getCurrentLeadershipPeriod } from "@/lib/leadershipService";
+import { applyActiveLeadershipToFaculty } from "@/lib/leadershipSync";
 import { DosenListingClient } from "../../DosenListingClient";
 
 const fieldTitles: Record<string, { title: string; description: string }> = {
@@ -51,7 +53,11 @@ export default async function DosenBidangPage({
     notFound();
   }
 
-  const faculty = await getFacultyData();
+  const [rawFaculty, activePeriod] = await Promise.all([
+    getFacultyData(),
+    getCurrentLeadershipPeriod(),
+  ]);
+  const faculty = applyActiveLeadershipToFaculty(rawFaculty, activePeriod);
 
   return (
     <DosenListingClient

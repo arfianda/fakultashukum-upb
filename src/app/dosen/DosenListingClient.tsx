@@ -296,12 +296,8 @@ function DosenListingInner({
 
               const badgeLabel =
                 itemCat === "struktural"
-                  ? isDekan
-                    ? "DEKAN FAKULTAS HUKUM"
-                    : isWakilDekan
-                    ? "WAKIL DEKAN FAKULTAS HUKUM"
-                    : isKaprodi
-                    ? "KETUA PROGRAM STUDI"
+                  ? f.titles.trim()
+                    ? f.titles.trim().toUpperCase()
                     : "STRUKTURAL FAKULTAS"
                   : f.titles.includes("Guru Besar")
                   ? "DEWAN GURU BESAR"
@@ -336,13 +332,24 @@ function DosenListingInner({
                 >
                   <div>
                     <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E2D9C8] overflow-hidden">
-                      <Image
-                        src={f.profileImage || "/images/jajaran/dekan-fh.jpg"}
-                        alt={displayHeading}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover object-top group-hover:scale-102 transition-transform duration-500"
-                      />
+                      {f.profileImage ? (
+                        <Image
+                          src={f.profileImage}
+                          alt={displayHeading}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover object-top group-hover:scale-102 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF7F2] to-[#EFE5D2]/60 text-[#710912] p-6 text-center">
+                          <div className="w-16 h-16 rounded-full bg-white border border-[#C28D39]/50 flex items-center justify-center mb-3 shadow-2xs">
+                            <GraduationCap className="w-8 h-8 text-[#710912]" />
+                          </div>
+                          <span className="font-serif text-xs font-semibold text-[#544942] uppercase tracking-widest">
+                            Fakultas Hukum UPB
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="p-6">
@@ -358,13 +365,53 @@ function DosenListingInner({
                         )}
                         <span>{badgeLabel}</span>
                       </span>
-                      <h2 className="font-serif text-lg sm:text-xl font-bold text-[#0D0D0D] mb-1 leading-snug">
+                      <h2 className="font-serif text-base sm:text-lg font-bold text-[#0D0D0D] mb-1.5 leading-snug">
                         {displayHeading}
                       </h2>
                       {itemCat !== "struktural" && (
-                        <p className="text-xs font-medium text-[#710912]">
+                        <p className="text-xs font-medium text-[#710912] mb-2">
                           {displaySub}
                         </p>
+                      )}
+
+                      {(f.nidn || (f.nip && f.nip !== "-" && !f.nip.startsWith("FHUPB-"))) && (
+                        <p className="text-[11px] font-mono text-[#544942] mb-2.5">
+                          NIDN / NUPTK: {f.nidn || f.nip}
+                        </p>
+                      )}
+
+                      {(f.functionalRank || f.employmentType || f.academicNote) && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {f.functionalRank && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#FAF7F2] border border-[#E2D9C8] text-[10px] font-semibold text-[#0D0D0D]">
+                              {f.functionalRank}
+                            </span>
+                          )}
+                          {f.employmentType && (
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                f.employmentType === "DOSEN_TIDAK_TETAP"
+                                  ? "bg-stone-100 text-stone-700 border-stone-200"
+                                  : "bg-[#EFE5D2]/60 text-[#710912] border-[#C28D39]/40"
+                              }`}
+                            >
+                              {f.employmentType === "DOSEN_TIDAK_TETAP"
+                                ? "Dosen Tidak Tetap"
+                                : "Dosen Tetap"}
+                            </span>
+                          )}
+                          {f.academicNote && (
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                f.academicNote === "Doktor"
+                                  ? "bg-amber-50 text-amber-800 border-amber-200"
+                                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              }`}
+                            >
+                              {f.academicNote}
+                            </span>
+                          )}
+                        </div>
                       )}
 
                       {f.bioQuote && (

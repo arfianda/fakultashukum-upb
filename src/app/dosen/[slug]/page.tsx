@@ -3,9 +3,13 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Mail } from "lucide-react";
+import { ArrowLeft, ExternalLink, GraduationCap, History, Mail } from "lucide-react";
 import { getFacultyData, getFacultyBySlug, createFacultySlug } from "@/lib/dataService";
+import { getAllLeadershipPeriods } from "@/lib/leadershipService";
+import { hasStructuralTitle } from "@/lib/leadershipSync";
 import { PageHeader } from "@/components/layout/PageHeader";
+
+export const dynamic = "force-dynamic";
 
 export async function generateStaticParams() {
   const allFaculty = await getFacultyData();
@@ -40,29 +44,59 @@ export default async function DosenDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const faculty = await getFacultyBySlug(slug);
+  const [faculty, allPeriods] = await Promise.all([
+    getFacultyBySlug(slug),
+    getAllLeadershipPeriods(),
+  ]);
 
   if (!faculty) {
     notFound();
   }
 
+  const activePeriod = allPeriods.find((p) => p.isCurrent) || null;
+  const activeMember = activePeriod?.members.find(
+    (m) => m.facultyId === faculty.id
+  );
+
+  const effectiveCategory: "struktural" | "dosen" | "staf" = activeMember
+    ? "struktural"
+    : faculty.category === "staf"
+    ? "staf"
+    : "dosen";
+
+  const effectiveTitle = activeMember
+    ? activeMember.roleTitle
+    : faculty.category === "struktural" || hasStructuralTitle(faculty.titles)
+    ? "Dosen Fakultas Hukum"
+    : faculty.titles;
+
+  const pastLeadershipHistory = allPeriods
+    .filter((p) => !p.isCurrent)
+    .flatMap((p) =>
+      p.members
+        .filter((m) => m.facultyId === faculty.id)
+        .map((m) => ({
+          id: m.id,
+          roleTitle: m.roleTitle,
+          periodLabel: p.label,
+        }))
+    );
+
   const hasName = Boolean(faculty.name && faculty.name.trim().length > 0);
-  const displayHeading = hasName ? faculty.name : faculty.titles;
+  const displayHeading = hasName ? faculty.name : effectiveTitle;
   const displaySub = hasName
-    ? faculty.titles
+    ? effectiveTitle
     : "Fakultas Hukum Universitas Pelita Bangsa";
 
   return (
     <div>
       <PageHeader
         kicker={
-          faculty.category === "struktural" ||
-          faculty.titles.includes("Dekan") ||
-          faculty.titles.includes("Ketua Program Studi")
+          effectiveCategory === "struktural"
             ? "STRUKTURAL FAKULTAS"
-            : faculty.titles.includes("Guru Besar")
+            : effectiveTitle.includes("Guru Besar")
             ? "DEWAN GURU BESAR"
-            : faculty.category === "staf"
+            : effectiveCategory === "staf"
             ? "STAF & ADMIN FAKULTAS"
             : "TENAGA PENGAJAR"
         }
@@ -90,14 +124,23 @@ export default async function DosenDetailPage({
           <div className="lg:col-span-4">
             <div className="bg-white border border-[#E2D9C8] rounded-2xl p-6 shadow-xs text-center sticky top-28">
               <div className="relative w-48 h-60 mx-auto rounded-xl overflow-hidden bg-[#FAF7F2] border border-[#E2D9C8] mb-4">
-                <Image
-                  src={faculty.profileImage || "/images/jajaran/dekan.jpg"}
-                  alt={displayHeading}
-                  fill
-                  sizes="240px"
-                  className="object-cover object-top"
-                  priority
-                />
+                {faculty.profileImage ? (
+                  <Image
+                    src={faculty.profileImage}
+                    alt={displayHeading}
+                    fill
+                    sizes="240px"
+                    className="object-cover object-top"
+                    priority
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF7F2] to-[#EFE5D2]/60 text-[#710912] p-4">
+                    <GraduationCap className="w-10 h-10 mb-2" />
+                    <span className="font-serif text-[10px] font-semibold uppercase tracking-widest text-[#544942]">
+                      FH UPB
+                    </span>
+                  </div>
+                )}
               </div>
 
               <h2 className="font-serif text-lg font-bold text-[#0D0D0D] mb-1">
@@ -107,17 +150,53 @@ export default async function DosenDetailPage({
                 {displaySub}
               </p>
 
-              <div className="pt-4 border-t border-[#E2D9C8] space-y-2 text-xs text-left text-[#544942]">
+              <div className="pt-4 border-t border-[#E2D9C8] space-y-2.5 text-xs text-left text-[#544942]">
+                {(faculty.nidn || (faculty.nip && faculty.nip !== "-" && !faculty.nip.startsWith("FHUPB-"))) && (
+                  <div>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0D0D0D]">
+                      NIDN / NUPTK:
+                    </span>
+                    <span className="font-mono">{faculty.nidn || faculty.nip}</span>
+                  </div>
+                )}
+                {faculty.functionalRank && (
+                  <div>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0D0D0D]">
+                      Jabatan Fungsional:
+                    </span>
+                    <span>{faculty.functionalRank}</span>
+                  </div>
+                )}
+                {faculty.employmentType && (
+                  <div>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0D0D0D]">
+                      Status Dosen:
+                    </span>
+                    <span>
+                      {faculty.employmentType === "DOSEN_TIDAK_TETAP"
+                        ? "Dosen Tidak Tetap"
+                        : "Dosen Tetap Fakultas Hukum"}
+                    </span>
+                  </div>
+                )}
+                {faculty.academicNote && (
+                  <div>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0D0D0D]">
+                      Keterangan Akademik:
+                    </span>
+                    <span>{faculty.academicNote}</span>
+                  </div>
+                )}
                 <div>
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0D0D0D]">
                     Kategori SDM:
                   </span>
                   <span>
-                    {faculty.category === "struktural"
+                    {effectiveCategory === "struktural"
                       ? "Struktural Hukum"
-                      : faculty.category === "staf"
+                      : effectiveCategory === "staf"
                       ? "Staf & Admin Fakultas"
-                      : "Dosen Tetap Fakultas Hukum"}
+                      : "Dosen Fakultas Hukum"}
                   </span>
                 </div>
                 <div>
@@ -166,6 +245,38 @@ export default async function DosenDetailPage({
                 </blockquote>
               )}
             </section>
+
+            {/* Optional Leadership History from Archived Periods */}
+            {pastLeadershipHistory.length > 0 && (
+              <section className="bg-white border border-[#E2D9C8] rounded-2xl p-6 sm:p-8 shadow-xs">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#710912] block mb-1">
+                  REKAM JEJAK KEPEMIMPINAN
+                </span>
+                <h3 className="font-serif text-xl font-bold text-[#0D0D0D] mb-3">
+                  Riwayat Jabatan Struktural
+                </h3>
+                <div className="w-12 h-0.5 bg-[#C28D39] mb-5" />
+
+                <ul className="space-y-3">
+                  {pastLeadershipHistory.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E2D9C8] text-xs sm:text-sm text-[#241E1C]"
+                    >
+                      <History className="w-4 h-4 text-[#710912] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-semibold text-[#0D0D0D]">
+                          {item.roleTitle}
+                        </span>{" "}
+                        <span className="text-[#544942]">
+                          (Periode {item.periodLabel})
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {/* Teaching & Academic Activities */}
             <section className="bg-white border border-[#E2D9C8] rounded-2xl p-6 sm:p-8 shadow-xs">

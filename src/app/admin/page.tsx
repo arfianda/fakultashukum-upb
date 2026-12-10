@@ -7,6 +7,7 @@ import {
   formatJakartaTime,
 } from "@/lib/admin-dashboard";
 import { getAllLeadershipPeriods } from "@/lib/leadershipService";
+import { applyActiveLeadershipToFaculty } from "@/lib/leadershipSync";
 import { getAboutPageData } from "@/lib/profileService";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import {
@@ -30,6 +31,8 @@ export default async function AdminDashboardPage() {
     dbKlbhRaw,
     leadershipPeriods,
     aboutData,
+    dbFacilitiesRaw,
+    dbStudyCentersRaw,
   ] = await Promise.all([
     getAdminDashboardSummary(),
     prisma.post.findMany({
@@ -55,6 +58,12 @@ export default async function AdminDashboardPage() {
     }),
     getAllLeadershipPeriods(),
     getAboutPageData(),
+    prisma.facility.findMany({
+      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+    }),
+    prisma.studyCenter.findMany({
+      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+    }),
   ]);
 
   const dbPosts: PostItem[] = dbPostsRaw.map((p) => {
@@ -103,14 +112,18 @@ export default async function AdminDashboardPage() {
     };
   });
 
-  const dbFaculty: FacultyItem[] = dbFacultyRaw.map((f) => ({
+  const dbFacultyRawMapped: FacultyItem[] = dbFacultyRaw.map((f) => ({
     id: f.id,
     name: f.name,
     titles: f.titles,
     nip: f.nip || "",
+    nidn: f.nidn,
+    functionalRank: f.functionalRank,
+    employmentType: f.employmentType,
+    academicNote: f.academicNote,
     specialization: f.specialization,
     bioQuote: f.bioQuote,
-    profileImage: f.profileImage || "/images/jajaran/dekan-fh.jpg",
+    profileImage: f.profileImage || "",
     researchLink: f.researchLink || undefined,
     displayOrder: f.displayOrder,
     isActive: f.isActive,
@@ -121,6 +134,13 @@ export default async function AdminDashboardPage() {
         ? "staf"
         : "dosen",
   }));
+
+  const activeLeadershipPeriod =
+    leadershipPeriods.find((p) => p.isCurrent) || null;
+  const dbFaculty: FacultyItem[] = applyActiveLeadershipToFaculty(
+    dbFacultyRawMapped,
+    activeLeadershipPeriod
+  );
 
   const dbKlbhCases: KlbhCaseItem[] = dbKlbhRaw.map((k) => ({
     id: k.id,
@@ -161,6 +181,30 @@ export default async function AdminDashboardPage() {
       initialDbKlbhCases={dbKlbhCases}
       initialLeadershipPeriods={leadershipPeriods}
       initialAboutData={aboutData}
+      initialDbFacilities={dbFacilitiesRaw.map((f) => ({
+        id: f.id,
+        name: f.name,
+        category: f.category,
+        description: f.description,
+        imageUrl: f.imageUrl,
+        location: f.location,
+        capacity: f.capacity,
+        order: f.order,
+        isPublished: f.isPublished,
+      }))}
+      initialDbStudyCenters={dbStudyCentersRaw.map((s) => ({
+        id: s.id,
+        name: s.name,
+        type: s.type,
+        description: s.description,
+        imageUrl: s.imageUrl,
+        focusAreas: s.focusAreas,
+        coordinator: s.coordinator,
+        ctaLabel: s.ctaLabel,
+        ctaLink: s.ctaLink,
+        order: s.order,
+        isPublished: s.isPublished,
+      }))}
     />
   );
 }

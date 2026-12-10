@@ -18,9 +18,20 @@ import {
   ExternalLink,
   Landmark,
   BookOpen,
+  Building2,
 } from "lucide-react";
 
-export type AdminViewType = "overview" | "articles" | "agenda" | "faculty" | "leadership" | "profile" | "klbh" | "security";
+export type AdminViewType =
+  | "overview"
+  | "articles"
+  | "agenda"
+  | "faculty"
+  | "facilities"
+  | "studyCenters"
+  | "leadership"
+  | "profile"
+  | "klbh"
+  | "security";
 
 interface AdminSidebarProps {
   activeView?: AdminViewType;
@@ -30,6 +41,8 @@ interface AdminSidebarProps {
   postCount?: number;
   eventCount?: number;
   facultyCount?: number;
+  facilityCount?: number;
+  studyCenterCount?: number;
   leadershipCount?: number;
   klbhCount?: number;
   userRole?: string;
@@ -43,6 +56,8 @@ export function AdminSidebar({
   postCount = 0,
   eventCount = 0,
   facultyCount = 0,
+  facilityCount = 0,
+  studyCenterCount = 0,
   leadershipCount = 0,
   klbhCount = 0,
   userRole = "SUPER_ADMIN",
@@ -100,6 +115,20 @@ export function AdminSidebar({
       label: "Dewan Dosen",
       icon: Users,
       badge: facultyCount > 0 ? facultyCount : null,
+      roles: allRoles,
+    },
+    {
+      id: "facilities" as AdminViewType,
+      label: "Fasilitas Kampus",
+      icon: Building2,
+      badge: facilityCount > 0 ? facilityCount : null,
+      roles: allRoles,
+    },
+    {
+      id: "studyCenters" as AdminViewType,
+      label: "Pusat Studi & Klinik",
+      icon: BookOpen,
+      badge: studyCenterCount > 0 ? studyCenterCount : null,
       roles: allRoles,
     },
     {

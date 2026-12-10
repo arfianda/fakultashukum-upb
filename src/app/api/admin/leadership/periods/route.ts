@@ -8,6 +8,7 @@ import {
   leadershipPeriodInclude,
   mapLeadershipPeriod,
 } from "@/lib/leadershipService";
+import { syncFacultyFromActiveLeadership } from "@/lib/leadershipSync";
 
 const createPeriodSchema = z.object({
   label: z.string().trim().min(2, "Label periode wajib diisi"),
@@ -90,7 +91,11 @@ export async function POST(request: Request) {
       });
     });
 
+    await syncFacultyFromActiveLeadership();
+
     revalidatePath("/");
+    revalidatePath("/dosen");
+    revalidatePath("/tentang");
     revalidatePath("/tentang/sejarah-kepemimpinan");
     revalidatePath("/admin");
 

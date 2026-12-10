@@ -9,6 +9,10 @@ const createFacultySchema = z.object({
   name: z.string().trim().min(2, "Nama wajib diisi"),
   titles: z.string().trim().optional().default(""),
   nip: z.string().trim().optional().default(""),
+  nidn: z.string().trim().optional().nullable(),
+  functionalRank: z.string().trim().optional().nullable(),
+  employmentType: z.string().trim().optional().default("DOSEN_TETAP"),
+  academicNote: z.string().trim().optional().nullable(),
   specialization: z.string().trim().min(2, "Spesialisasi wajib diisi"),
   bioQuote: z.string().trim().optional().default(""),
   profileImage: z.string().trim().optional(),
@@ -63,6 +67,10 @@ export async function POST(request: Request) {
       name,
       titles,
       nip,
+      nidn,
+      functionalRank,
+      employmentType,
+      academicNote,
       specialization,
       bioQuote,
       profileImage,
@@ -72,18 +80,22 @@ export async function POST(request: Request) {
     } = parsed.data;
 
     const resolvedNip =
-      nip && nip !== "-"
+      nip && nip !== "-" && !nip.startsWith("FHUPB-")
         ? nip
-        : `FHUPB-${Date.now().toString().slice(-6)}`;
+        : null;
 
     const f = await prisma.faculty.create({
       data: {
         name,
         titles,
         nip: resolvedNip,
+        nidn: nidn || null,
+        functionalRank: functionalRank || null,
+        employmentType: employmentType || "DOSEN_TETAP",
+        academicNote: academicNote || null,
         specialization,
         bioQuote,
-        profileImage: profileImage || "/images/jajaran/dekan-fh.jpg",
+        profileImage: profileImage || null,
         researchLink: researchLink || null,
         category,
         displayOrder:

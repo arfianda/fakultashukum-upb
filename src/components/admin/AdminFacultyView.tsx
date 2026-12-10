@@ -16,6 +16,7 @@ import {
   Camera,
   EyeOff,
   Eye,
+  Info,
 } from "lucide-react";
 import { FacultyItem } from "@/data/initialData";
 
@@ -46,7 +47,8 @@ export function AdminFacultyView({
       f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       f.titles.toLowerCase().includes(searchQuery.toLowerCase()) ||
       f.specialization.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      f.nip.includes(searchQuery);
+      (f.nidn || "").includes(searchQuery) ||
+      (f.nip || "").includes(searchQuery);
     return matchesFilter && matchesSearch;
   });
 
@@ -81,6 +83,15 @@ export function AdminFacultyView({
             {faculty.filter((f) => f.name.includes("Prof.")).length}
           </div>
         </div>
+      </div>
+
+      {/* Info Banner: Single Source of Truth */}
+      <div className="flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] text-xs text-[#544942]">
+        <Info className="w-4 h-4 text-[#710912] shrink-0 mt-0.5" />
+        <p>
+          Status dan jabatan <strong className="text-[#0D0D0D]">Struktural Hukum</strong> pada periode berjalan disinkronkan secara otomatis dan diatur melalui menu{" "}
+          <strong className="text-[#710912]">Struktural &amp; Sejarah</strong>.
+        </p>
       </div>
 
       {/* Filter and Add Button */}
@@ -158,37 +169,63 @@ export function AdminFacultyView({
                     type="button"
                     onClick={() => onEditFaculty(item)}
                     title="Klik untuk ganti foto atau edit data"
-                    className="relative w-14 h-14 rounded-2xl overflow-hidden border border-[#C28D39]/40 bg-[#710912] shrink-0 group cursor-pointer"
+                    className="relative w-14 h-14 rounded-2xl overflow-hidden border border-[#C28D39]/40 bg-[#FAF7F2] shrink-0 group cursor-pointer flex items-center justify-center"
                   >
-                    <Image
-                      src={item.profileImage || "/images/jajaran/dekan-fh.jpg"}
-                      alt={item.name || item.titles}
-                      width={56}
-                      height={56}
-                      className="object-cover object-top w-full h-full"
-                    />
+                    {item.profileImage ? (
+                      <Image
+                        src={item.profileImage}
+                        alt={item.name || item.titles}
+                        width={56}
+                        height={56}
+                        className="object-cover object-top w-full h-full"
+                      />
+                    ) : (
+                      <GraduationCap className="w-6 h-6 text-[#710912]" />
+                    )}
                     <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                       <Camera className="w-4 h-4" />
                     </span>
                   </button>
 
                   <div>
-                    <span className="inline-block px-2 py-0.5 mb-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FAF7F2] text-[#710912] border border-[#E2D9C8]">
-                      {item.category === "struktural"
-                        ? "Struktural Hukum"
-                        : item.category === "staf"
-                        ? "Staf & Admin Fakultas"
-                        : "Dosen Fakultas Hukum"}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FAF7F2] text-[#710912] border border-[#E2D9C8]">
+                        {item.category === "struktural"
+                          ? "Struktural Hukum"
+                          : item.category === "staf"
+                          ? "Staf & Admin Fakultas"
+                          : item.employmentType === "DOSEN_TIDAK_TETAP"
+                          ? "Dosen Tidak Tetap"
+                          : "Dosen Tetap"}
+                      </span>
+                      {item.functionalRank && (
+                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#0D0D0D] border border-[#E2D9C8]">
+                          {item.functionalRank}
+                        </span>
+                      )}
+                      {item.academicNote && (
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            item.academicNote === "Doktor"
+                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                          }`}
+                        >
+                          {item.academicNote}
+                        </span>
+                      )}
+                    </div>
                     <h4 className="font-serif font-bold text-sm text-[#0D0D0D]">
                       {item.name || item.titles}
                     </h4>
                     <p className="text-xs text-[#710912] font-medium">
                       {item.name ? item.titles : "Nama belum diisi"}
                     </p>
-                    <p className="text-[11px] font-mono text-[#73655D] mt-0.5">
-                      NIP: {item.nip}
-                    </p>
+                    {(item.nidn || (item.nip && item.nip !== "-" && !item.nip.startsWith("FHUPB-"))) && (
+                      <p className="text-[11px] font-mono text-[#73655D] mt-0.5">
+                        NIDN / NUPTK: {item.nidn || item.nip}
+                      </p>
+                    )}
                   </div>
                 </div>
 

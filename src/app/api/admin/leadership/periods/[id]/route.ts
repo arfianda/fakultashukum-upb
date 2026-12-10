@@ -7,6 +7,7 @@ import {
   leadershipPeriodInclude,
   mapLeadershipPeriod,
 } from "@/lib/leadershipService";
+import { syncFacultyFromActiveLeadership } from "@/lib/leadershipSync";
 
 const updatePeriodSchema = z.object({
   label: z.string().trim().min(2, "Label periode minimal 2 karakter").optional(),
@@ -92,7 +93,11 @@ export async function PATCH(
       });
     });
 
+    await syncFacultyFromActiveLeadership();
+
     revalidatePath("/");
+    revalidatePath("/dosen");
+    revalidatePath("/tentang");
     revalidatePath("/tentang/sejarah-kepemimpinan");
     revalidatePath("/admin");
 
@@ -134,7 +139,11 @@ export async function DELETE(
   try {
     await prisma.leadershipPeriod.delete({ where: { id } });
 
+    await syncFacultyFromActiveLeadership();
+
     revalidatePath("/");
+    revalidatePath("/dosen");
+    revalidatePath("/tentang");
     revalidatePath("/tentang/sejarah-kepemimpinan");
     revalidatePath("/admin");
 

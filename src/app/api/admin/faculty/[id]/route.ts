@@ -8,6 +8,10 @@ const updateFacultySchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").optional(),
   titles: z.string().trim().optional(),
   nip: z.string().trim().optional().nullable(),
+  nidn: z.string().trim().optional().nullable(),
+  functionalRank: z.string().trim().optional().nullable(),
+  employmentType: z.string().trim().optional().nullable(),
+  academicNote: z.string().trim().optional().nullable(),
   specialization: z.string().trim().min(2, "Spesialisasi minimal 2 karakter").optional(),
   bioQuote: z.string().trim().optional(),
   profileImage: z.string().trim().optional().nullable(),
@@ -61,6 +65,10 @@ export async function PATCH(
       name?: string;
       titles?: string;
       nip?: string | null;
+      nidn?: string | null;
+      functionalRank?: string | null;
+      employmentType?: string | null;
+      academicNote?: string | null;
       specialization?: string;
       bioQuote?: string;
       profileImage?: string | null;
@@ -73,12 +81,22 @@ export async function PATCH(
     if (parsed.data.name !== undefined) data.name = parsed.data.name;
     if (parsed.data.titles !== undefined) data.titles = parsed.data.titles;
     if (parsed.data.nip !== undefined) data.nip = parsed.data.nip || null;
+    if (parsed.data.nidn !== undefined) data.nidn = parsed.data.nidn || null;
+    if (parsed.data.functionalRank !== undefined) {
+      data.functionalRank = parsed.data.functionalRank || null;
+    }
+    if (parsed.data.employmentType !== undefined) {
+      data.employmentType = parsed.data.employmentType || "DOSEN_TETAP";
+    }
+    if (parsed.data.academicNote !== undefined) {
+      data.academicNote = parsed.data.academicNote || null;
+    }
     if (parsed.data.specialization !== undefined) {
       data.specialization = parsed.data.specialization;
     }
     if (parsed.data.bioQuote !== undefined) data.bioQuote = parsed.data.bioQuote;
     if (parsed.data.profileImage !== undefined) {
-      data.profileImage = parsed.data.profileImage || "/images/jajaran/dekan-fh.jpg";
+      data.profileImage = parsed.data.profileImage || null;
     }
     if (parsed.data.researchLink !== undefined) {
       data.researchLink = parsed.data.researchLink || null;

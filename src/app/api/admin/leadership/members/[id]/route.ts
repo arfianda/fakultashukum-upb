@@ -7,6 +7,7 @@ import {
   leadershipPeriodInclude,
   mapLeadershipPeriod,
 } from "@/lib/leadershipService";
+import { syncFacultyFromActiveLeadership } from "@/lib/leadershipSync";
 
 const updateMemberSchema = z.object({
   facultyId: z.coerce.number().int().positive().optional().nullable(),
@@ -94,12 +95,16 @@ export async function PATCH(
       },
     });
 
+    await syncFacultyFromActiveLeadership();
+
     const updatedPeriod = await prisma.leadershipPeriod.findUnique({
       where: { id: existing.periodId },
       include: leadershipPeriodInclude,
     });
 
     revalidatePath("/");
+    revalidatePath("/dosen");
+    revalidatePath("/tentang");
     revalidatePath("/tentang/sejarah-kepemimpinan");
     revalidatePath("/admin");
 
@@ -141,12 +146,16 @@ export async function DELETE(
   try {
     const deleted = await prisma.leadershipMember.delete({ where: { id } });
 
+    await syncFacultyFromActiveLeadership();
+
     const updatedPeriod = await prisma.leadershipPeriod.findUnique({
       where: { id: deleted.periodId },
       include: leadershipPeriodInclude,
     });
 
     revalidatePath("/");
+    revalidatePath("/dosen");
+    revalidatePath("/tentang");
     revalidatePath("/tentang/sejarah-kepemimpinan");
     revalidatePath("/admin");
 

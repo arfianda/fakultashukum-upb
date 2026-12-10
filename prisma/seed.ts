@@ -177,12 +177,12 @@ async function main() {
 
     await prisma.leadershipPeriod.create({
       data: {
-        label: "Oktober – Desember 2025",
+        label: "Oktober 2025 – November 2026",
         startDate: new Date("2025-10-01T00:00:00.000Z"),
-        endDate: new Date("2025-12-31T00:00:00.000Z"),
+        endDate: new Date("2026-11-30T00:00:00.000Z"),
         isCurrent: false,
         description:
-          "Struktural Dekanat dan Program Studi Ilmu Hukum periode transisi Oktober – Desember 2025.",
+          "Struktural Dekanat dan Program Studi Ilmu Hukum periode Oktober 2025 – November 2026.",
         displayOrder: 2,
         members: {
           create: [

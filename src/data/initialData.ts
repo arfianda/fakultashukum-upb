@@ -33,6 +33,10 @@ export interface FacultyItem {
   name: string;
   titles: string;
   nip: string;
+  nidn?: string | null;
+  functionalRank?: string | null;
+  employmentType?: string | null;
+  academicNote?: string | null;
   specialization: string;
   bioQuote: string;
   profileImage: string;

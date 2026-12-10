@@ -129,11 +129,11 @@ export const DEFAULT_MILESTONES: Omit<HistoryMilestoneDTO, "id">[] = [
     displayOrder: 3,
   },
   {
-    periodLabel: "Oktober – Desember 2025",
+    periodLabel: "Oktober 2025 – November 2026",
     phaseBadge: "Periode Transisi (FH)",
     title: "Penguatan Tata Kelola & Struktur Dekanat",
     description:
-      "Struktural Dekanat dan Program Studi Ilmu Hukum Fakultas Hukum Universitas Pelita Bangsa pada periode Oktober – Desember 2025.",
+      "Struktural Dekanat dan Program Studi Ilmu Hukum Fakultas Hukum Universitas Pelita Bangsa pada periode Oktober 2025 – November 2026.",
     leaders: [
       { role: "Dekan", name: "Muhammad Zulkarnaen Dharmawi, S.H., MH" },
       { role: "Wakil Dekan", name: "Dr. Hj. R.R.Wening Ken Widodasih, S.H., M.M" },

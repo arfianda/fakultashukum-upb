@@ -12,8 +12,10 @@ const ALLOWED_TYPES: Record<string, string> = {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
+const ALLOWED_FOLDERS = new Set(["dosen", "fasilitas", "pusat-studi"]);
+
 export async function POST(request: Request) {
-  const authResult = await authorizePermission("faculty:manage");
+  const authResult = await authorizePermission("content:write");
   if (!authResult.authorized) {
     return authResult.response;
   }
@@ -21,6 +23,8 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const file = formData.get("file");
+    const folderRaw = String(formData.get("folder") || "dosen").trim();
+    const folder = ALLOWED_FOLDERS.has(folderRaw) ? folderRaw : "dosen";
 
     if (!file || !(file instanceof File)) {
       return NextResponse.json(
@@ -58,7 +62,7 @@ export async function POST(request: Request) {
       .slice(0, 48) || "dosen";
 
     const filename = `${Date.now()}-${baseName}.${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "dosen");
+    const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
 
     await mkdir(uploadDir, { recursive: true });
     const bytes = await file.arrayBuffer();
@@ -66,7 +70,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      url: `/uploads/dosen/${filename}`,
+      url: `/uploads/${folder}/${filename}`,
     });
   } catch (error: unknown) {
     return NextResponse.json(

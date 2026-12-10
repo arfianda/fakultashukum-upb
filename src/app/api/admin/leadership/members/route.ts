@@ -7,6 +7,7 @@ import {
   leadershipPeriodInclude,
   mapLeadershipPeriod,
 } from "@/lib/leadershipService";
+import { syncFacultyFromActiveLeadership } from "@/lib/leadershipSync";
 
 const createMemberSchema = z.object({
   periodId: z.string().trim().min(1, "Periode wajib dipilih"),
@@ -70,12 +71,16 @@ export async function POST(request: Request) {
       },
     });
 
+    await syncFacultyFromActiveLeadership();
+
     const updatedPeriod = await prisma.leadershipPeriod.findUnique({
       where: { id: periodId },
       include: leadershipPeriodInclude,
     });
 
     revalidatePath("/");
+    revalidatePath("/dosen");
+    revalidatePath("/tentang");
     revalidatePath("/tentang/sejarah-kepemimpinan");
     revalidatePath("/admin");
 

@@ -15,6 +15,14 @@ import { AdminOverviewView } from "@/components/admin/AdminOverviewView";
 import { AdminArticlesView } from "@/components/admin/AdminArticlesView";
 import { AdminAgendaView } from "@/components/admin/AdminAgendaView";
 import { AdminFacultyView } from "@/components/admin/AdminFacultyView";
+import {
+  AdminFacilitiesView,
+  type AdminFacilityItem,
+} from "@/components/admin/AdminFacilitiesView";
+import {
+  AdminStudyCentersView,
+  type AdminStudyCenterItem,
+} from "@/components/admin/AdminStudyCentersView";
 import { AdminLeadershipView } from "@/components/admin/AdminLeadershipView";
 import { AdminProfileView } from "@/components/admin/AdminProfileView";
 import { AdminKlbhView } from "@/components/admin/AdminKlbhView";
@@ -55,6 +63,8 @@ interface AdminDashboardClientProps {
   initialDbKlbhCases?: KlbhCaseItem[];
   initialLeadershipPeriods?: LeadershipPeriodDTO[];
   initialAboutData?: AboutPageDataDTO;
+  initialDbFacilities?: AdminFacilityItem[];
+  initialDbStudyCenters?: AdminStudyCenterItem[];
 }
 
 export function AdminDashboardClient({
@@ -67,6 +77,8 @@ export function AdminDashboardClient({
   initialDbKlbhCases,
   initialLeadershipPeriods,
   initialAboutData,
+  initialDbFacilities,
+  initialDbStudyCenters,
 }: AdminDashboardClientProps) {
   const [activeView, setActiveView] = useState<AdminViewType>("overview");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -80,6 +92,10 @@ export function AdminDashboardClient({
   const [posts, setPosts] = useState<PostItem[]>(initialDbPosts ?? []);
   const [events, setEvents] = useState<EventItem[]>(initialDbEvents ?? []);
   const [faculty, setFaculty] = useState<FacultyItem[]>(initialDbFaculty ?? initialFaculty);
+  const [facilities, setFacilities] = useState<AdminFacilityItem[]>(initialDbFacilities ?? []);
+  const [studyCenters, setStudyCenters] = useState<AdminStudyCenterItem[]>(
+    initialDbStudyCenters ?? []
+  );
   const [klbhCases, setKlbhCases] = useState<KlbhCaseItem[]>(initialDbKlbhCases ?? []);
   const [leadershipPeriods, setLeadershipPeriods] = useState<LeadershipPeriodDTO[]>(
     initialLeadershipPeriods ?? []
@@ -347,6 +363,8 @@ export function AdminDashboardClient({
         postCount={totalBerita}
         eventCount={totalAgenda}
         facultyCount={faculty.length}
+        facilityCount={facilities.length}
+        studyCenterCount={studyCenters.length}
         leadershipCount={leadershipPeriods.length}
         klbhCount={activeKlbhCount}
         userRole={currentUser.role}
@@ -499,6 +517,22 @@ export function AdminDashboardClient({
               }}
               onDeleteFaculty={handleDeleteFaculty}
               onOpenCreateModal={() => openCreateModal("faculty")}
+            />
+          )}
+
+          {activeView === "facilities" && (
+            <AdminFacilitiesView
+              facilities={facilities}
+              setFacilities={setFacilities}
+              showToast={showToast}
+            />
+          )}
+
+          {activeView === "studyCenters" && (
+            <AdminStudyCentersView
+              studyCenters={studyCenters}
+              setStudyCenters={setStudyCenters}
+              showToast={showToast}
             />
           )}
 

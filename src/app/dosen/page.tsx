@@ -1,6 +1,8 @@
 import React from "react";
 import { Metadata } from "next";
 import { getFacultyData } from "@/lib/dataService";
+import { getCurrentLeadershipPeriod } from "@/lib/leadershipService";
+import { applyActiveLeadershipToFaculty } from "@/lib/leadershipSync";
 import { DosenListingClient } from "./DosenListingClient";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +14,11 @@ export const metadata: Metadata = {
 };
 
 export default async function DosenPage() {
-  const faculty = await getFacultyData();
+  const [rawFaculty, activePeriod] = await Promise.all([
+    getFacultyData(),
+    getCurrentLeadershipPeriod(),
+  ]);
+  const faculty = applyActiveLeadershipToFaculty(rawFaculty, activePeriod);
 
   return (
     <DosenListingClient
