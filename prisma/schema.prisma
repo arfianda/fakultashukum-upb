@@ -219,9 +219,9 @@ model KlbhCase {
 model Facility {
   id          String   @id @default(cuid())
   name        String
-  category    String
+  category    String   @default("Umum")
   description String   @db.Text
-  imageUrl    String
+  imageUrl    String?
   location    String?
   capacity    String?
   order       Int      @default(0)

@@ -6,9 +6,9 @@ import { authorizePermission } from "@/lib/rbac";
 
 const facilitySchema = z.object({
   name: z.string().trim().min(2, "Nama fasilitas minimal 2 karakter").max(200),
-  category: z.string().trim().min(2, "Kategori wajib diisi").max(100),
+  category: z.string().trim().min(1).max(100).optional().default("Umum"),
   description: z.string().trim().min(5, "Deskripsi wajib diisi"),
-  imageUrl: z.string().trim().min(1, "Foto fasilitas wajib diisi"),
+  imageUrl: z.string().trim().optional().nullable().default(""),
   location: z.string().trim().optional().nullable(),
   capacity: z.string().trim().optional().nullable(),
   order: z.union([z.number(), z.string()]).optional().default(0),
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
         name: d.name,
         category: d.category,
         description: d.description,
-        imageUrl: d.imageUrl,
+        imageUrl: d.imageUrl?.trim() || null,
         location: d.location || null,
         capacity: d.capacity || null,
         order:

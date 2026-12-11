@@ -16,6 +16,7 @@ import {
   ExternalLink,
   MapPin,
   Users,
+  ImageOff,
 } from "lucide-react";
 
 export interface AdminFacilityItem {
@@ -23,7 +24,7 @@ export interface AdminFacilityItem {
   name: string;
   category: string;
   description: string;
-  imageUrl: string;
+  imageUrl: string | null;
   location: string | null;
   capacity: string | null;
   order: number;
@@ -47,9 +48,8 @@ export function AdminFacilitiesView({
   const [isUploading, setIsUploading] = useState(false);
 
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("Laboratorium");
   const [description, setDescription] = useState("");
-  const [imageUrl, setImageUrl] = useState("/images/feature-tour-mootcourt.jpg");
+  const [imageUrl, setImageUrl] = useState("");
   const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState("");
   const [order, setOrder] = useState("0");
@@ -58,9 +58,8 @@ export function AdminFacilitiesView({
   const openCreate = () => {
     setEditing(null);
     setName("");
-    setCategory("Laboratorium");
     setDescription("");
-    setImageUrl("/images/feature-tour-mootcourt.jpg");
+    setImageUrl("");
     setLocation("");
     setCapacity("");
     setOrder(String(facilities.length + 1));
@@ -71,9 +70,8 @@ export function AdminFacilitiesView({
   const openEdit = (item: AdminFacilityItem) => {
     setEditing(item);
     setName(item.name);
-    setCategory(item.category);
     setDescription(item.description);
-    setImageUrl(item.imageUrl);
+    setImageUrl(item.imageUrl || "");
     setLocation(item.location || "");
     setCapacity(item.capacity || "");
     setOrder(String(item.order));
@@ -121,7 +119,7 @@ export function AdminFacilitiesView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
-          category,
+          category: editing?.category || "Umum",
           description,
           imageUrl,
           location: location.trim() || null,
@@ -251,20 +249,24 @@ export function AdminFacilitiesView({
                 className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#FAF7F2]/60 transition-colors"
               >
                 <div className="flex items-start gap-4 min-w-0">
-                  <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-[#E2D9C8] bg-[#FAF7F2] shrink-0">
-                    <Image
-                      src={item.imageUrl || "/images/feature-tour-mootcourt.jpg"}
-                      alt={item.name}
-                      fill
-                      sizes="96px"
-                      className="object-cover"
-                    />
+                  <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-[#E2D9C8] bg-[#EAE8E3] shrink-0 flex items-center justify-center">
+                    {item.imageUrl?.trim() ? (
+                      <Image
+                        src={item.imageUrl.trim()}
+                        alt={item.name}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-[#73655D]">
+                        <ImageOff className="w-4 h-4 text-[#8C837A]" />
+                        <span className="text-[9px] font-medium mt-0.5">Kosong</span>
+                      </div>
+                    )}
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#EFE5D2] text-[#710912] text-[10px] font-bold uppercase tracking-wider">
-                        {item.category}
-                      </span>
                       <span className="text-[11px] font-mono text-[#73655D]">
                         Urutan #{item.order}
                       </span>
@@ -384,74 +386,76 @@ export function AdminFacilitiesView({
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Photo Upload + Preview */}
               <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] flex items-center gap-4">
-                <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-[#E2D9C8] bg-white shrink-0">
-                  <Image
-                    src={imageUrl || "/images/feature-tour-mootcourt.jpg"}
-                    alt="Preview"
-                    fill
-                    sizes="96px"
-                    className="object-cover"
-                  />
+                <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-[#E2D9C8] bg-[#EAE8E3] shrink-0 flex items-center justify-center">
+                  {imageUrl.trim() ? (
+                    <Image
+                      src={imageUrl.trim()}
+                      alt="Preview"
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-[#73655D]">
+                      <ImageOff className="w-4 h-4 text-[#8C837A]" />
+                      <span className="text-[9px] font-medium mt-0.5">Kosong</span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0 space-y-2">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-[11px] font-semibold cursor-pointer">
-                    {isUploading ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Mengunggah...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Upload Foto</span>
-                      </>
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-[11px] font-semibold cursor-pointer">
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Mengunggah...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload Foto</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleUploadPhoto}
+                        disabled={isUploading}
+                        className="hidden"
+                      />
+                    </label>
+                    {imageUrl.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => setImageUrl("")}
+                        className="px-2.5 py-1.5 rounded-full border border-[#E2D9C8] bg-white hover:bg-rose-50 hover:text-rose-700 text-[11px] font-semibold text-[#544942] transition-colors cursor-pointer"
+                      >
+                        Kosongkan Foto
+                      </button>
                     )}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleUploadPhoto}
-                      disabled={isUploading}
-                      className="hidden"
-                    />
-                  </label>
+                  </div>
                   <input
                     type="text"
-                    required
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="/images/... atau /uploads/fasilitas/..."
+                    placeholder="Opsional: /uploads/fasilitas/... (kosongkan jika belum ada foto)"
                     className="w-full px-3 py-1.5 bg-white border border-[#E2D9C8] rounded-xl text-[11px] text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                    Nama Fasilitas *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Contoh: Laboratorium Moot Court"
-                    className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
-                    Kategori *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    placeholder="Laboratorium / Perpustakaan / Ruang Mediasi"
-                    className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#0D0D0D] mb-1">
+                  Nama Fasilitas *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Contoh: Laboratorium Moot Court"
+                  className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
+                />
               </div>
 
               <div>

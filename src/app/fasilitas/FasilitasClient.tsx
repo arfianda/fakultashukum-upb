@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,6 +11,7 @@ import {
   X,
   ArrowRight,
   Building2,
+  ImageOff,
 } from "lucide-react";
 
 export interface FacilityPublicItem {
@@ -18,7 +19,7 @@ export interface FacilityPublicItem {
   name: string;
   category: string;
   description: string;
-  imageUrl: string;
+  imageUrl: string | null;
   location: string | null;
   capacity: string | null;
   order: number;
@@ -29,22 +30,9 @@ export function FasilitasClient({
 }: {
   facilities: FacilityPublicItem[];
 }) {
-  const [activeCategory, setActiveCategory] = useState<string>("Semua");
   const [lightboxItem, setLightboxItem] = useState<FacilityPublicItem | null>(
     null
   );
-
-  const categories = useMemo(() => {
-    const unique = Array.from(
-      new Set(facilities.map((f) => f.category).filter(Boolean))
-    );
-    return ["Semua", ...unique];
-  }, [facilities]);
-
-  const filteredFacilities = useMemo(() => {
-    if (activeCategory === "Semua") return facilities;
-    return facilities.filter((f) => f.category === activeCategory);
-  }, [facilities, activeCategory]);
 
   useEffect(() => {
     if (!lightboxItem) return;
@@ -79,53 +67,26 @@ export function FasilitasClient({
               peradilan dan riset yurisprudensi.
             </p>
           </div>
-
-          {/* 2. Interactive Category Filter */}
-          {categories.length > 1 && (
-            <div
-              role="tablist"
-              aria-label="Filter Kategori Fasilitas"
-              className="mt-8 pt-6 border-t border-[#E4E1DB] flex flex-wrap items-center gap-2"
-            >
-              {categories.map((cat) => {
-                const isActive = activeCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-[#890C25] text-white border-[#890C25]"
-                        : "bg-[#F6F5F2] text-[#544942] border-[#E4E1DB] hover:border-[#890C25] hover:text-[#890C25]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       </section>
 
-      {/* 3. Alternating Zig-Zag Facilities List */}
+      {/* 2. Alternating Zig-Zag Facilities List */}
       <section className="py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 sm:space-y-20">
-          {filteredFacilities.length === 0 ? (
+          {facilities.length === 0 ? (
             <div className="bg-white border border-[#E4E1DB] p-10 text-center">
               <p className="font-serif text-lg text-[#181A18] mb-1">
-                Belum ada data fasilitas untuk kategori ini
+                Belum ada data fasilitas yang dipublikasikan
               </p>
               <p className="text-xs sm:text-sm text-[#544942]">
-                Silakan pilih kategori lain atau periksa kembali nanti.
+                Silakan periksa kembali nanti.
               </p>
             </div>
           ) : (
-            filteredFacilities.map((item, idx) => {
+            facilities.map((item, idx) => {
               const isReversed = idx % 2 === 1;
+              const imageSrc = item.imageUrl?.trim() || "";
+              const hasImage = imageSrc.length > 0;
 
               return (
                 <motion.article
@@ -136,30 +97,42 @@ export function FasilitasClient({
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                   className="bg-white border border-[#E4E1DB] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
                 >
-                  {/* 16:9 Photo with Lightbox Trigger */}
+                  {/* 16:9 Photo with Lightbox Trigger or Blank Placeholder */}
                   <div
                     className={`lg:col-span-6 ${
                       isReversed ? "lg:order-2" : "lg:order-1"
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setLightboxItem(item)}
-                      className="relative block w-full aspect-[16/9] overflow-hidden border border-[#E4E1DB] bg-[#FAF7F2] group cursor-zoom-in text-left"
-                      aria-label={`Perbesar foto ${item.name}`}
-                    >
-                      <Image
-                        src={item.imageUrl || "/images/feature-tour-mootcourt.jpg"}
-                        alt={item.name}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 50vw"
-                        className="object-cover group-hover:scale-103 transition-transform duration-500"
-                      />
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#181A18]/80 text-white text-[11px] font-semibold tracking-wider uppercase opacity-90 group-hover:bg-[#890C25] transition-colors">
-                        <ZoomIn className="w-3.5 h-3.5" />
-                        <span>Perbesar</span>
-                      </span>
-                    </button>
+                    {hasImage ? (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxItem(item)}
+                        className="relative block w-full aspect-[16/9] overflow-hidden border border-[#E4E1DB] bg-[#FAF7F2] group cursor-zoom-in text-left"
+                        aria-label={`Perbesar foto ${item.name}`}
+                      >
+                        <Image
+                          src={imageSrc}
+                          alt={item.name}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                          className="object-cover group-hover:scale-103 transition-transform duration-500"
+                        />
+                        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#181A18]/80 text-white text-[11px] font-semibold tracking-wider uppercase opacity-90 group-hover:bg-[#890C25] transition-colors">
+                          <ZoomIn className="w-3.5 h-3.5" />
+                          <span>Perbesar</span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div
+                        className="w-full aspect-[16/9] border border-[#D8D4CC] bg-[#EAE8E3] flex flex-col items-center justify-center gap-2 text-[#73655D]"
+                        aria-label={`Foto ${item.name} belum tersedia`}
+                      >
+                        <ImageOff className="w-8 h-8 text-[#8C837A]" strokeWidth={1.5} />
+                        <span className="text-xs font-medium tracking-wide">
+                          Foto belum tersedia
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Editorial Content */}
@@ -168,8 +141,8 @@ export function FasilitasClient({
                       isReversed ? "lg:order-1" : "lg:order-2"
                     }`}
                   >
-                    <span className="inline-block px-3 py-1 mb-3 text-[10px] font-bold uppercase tracking-widest bg-[#FAF7F2] text-[#890C25] border border-[#C28D39]/50">
-                      {item.category}
+                    <span className="inline-block mb-3 text-[11px] font-bold uppercase tracking-widest text-[#890C25]">
+                      {String(idx + 1).padStart(2, "0")} &mdash; FASILITAS
                     </span>
 
                     <h2 className="font-serif text-2xl sm:text-3xl text-[#181A18] font-normal leading-snug mb-4">
@@ -251,7 +224,7 @@ export function FasilitasClient({
 
       {/* Lightbox Modal */}
       <AnimatePresence>
-        {lightboxItem && (
+        {lightboxItem && lightboxItem.imageUrl?.trim() && (
           <div
             role="dialog"
             aria-modal="true"
@@ -282,7 +255,7 @@ export function FasilitasClient({
               </button>
               <div className="relative aspect-[16/9] w-full bg-[#181A18]">
                 <Image
-                  src={lightboxItem.imageUrl}
+                  src={lightboxItem.imageUrl.trim()}
                   alt={lightboxItem.name}
                   fill
                   sizes="90vw"
@@ -292,7 +265,7 @@ export function FasilitasClient({
               <div className="p-5 bg-white border-t border-[#E4E1DB] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#890C25]">
-                    {lightboxItem.category}
+                    FASILITAS KAMPUS
                   </span>
                   <h3 className="font-serif text-lg text-[#181A18]">
                     {lightboxItem.name}

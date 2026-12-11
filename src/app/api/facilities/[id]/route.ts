@@ -6,9 +6,9 @@ import { authorizePermission } from "@/lib/rbac";
 
 const updateFacilitySchema = z.object({
   name: z.string().trim().min(2).max(200).optional(),
-  category: z.string().trim().min(2).max(100).optional(),
+  category: z.string().trim().min(1).max(100).optional(),
   description: z.string().trim().min(5).optional(),
-  imageUrl: z.string().trim().min(1).optional(),
+  imageUrl: z.string().trim().optional().nullable(),
   location: z.string().trim().optional().nullable(),
   capacity: z.string().trim().optional().nullable(),
   order: z.union([z.number(), z.string()]).optional(),
@@ -59,7 +59,7 @@ export async function PATCH(
     if (d.name !== undefined) data.name = d.name;
     if (d.category !== undefined) data.category = d.category;
     if (d.description !== undefined) data.description = d.description;
-    if (d.imageUrl !== undefined) data.imageUrl = d.imageUrl;
+    if (d.imageUrl !== undefined) data.imageUrl = d.imageUrl?.trim() || null;
     if (d.location !== undefined) data.location = d.location || null;
     if (d.capacity !== undefined) data.capacity = d.capacity || null;
     if (d.order !== undefined) {

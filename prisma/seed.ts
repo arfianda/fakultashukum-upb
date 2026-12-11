@@ -211,6 +211,60 @@ async function main() {
 
     console.info("[db:seed] 2 periode kepemimpinan awal berhasil diinisialisasi.");
   }
+
+  // Idempotent seed untuk 4 placeholder Fasilitas Kampus jika masih kosong
+  const facilityCount = await prisma.facility.count();
+  if (facilityCount === 0) {
+    const placeholderDescription =
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+
+    await prisma.facility.createMany({
+      data: [
+        {
+          name: "Fasilitas Laboratorium (Placeholder)",
+          category: "Umum",
+          description: placeholderDescription,
+          imageUrl: "",
+          location: "Lorem Ipsum, Gedung A Lt. X",
+          capacity: "XX Orang",
+          order: 1,
+          isPublished: true,
+        },
+        {
+          name: "Fasilitas Perpustakaan (Placeholder)",
+          category: "Umum",
+          description: placeholderDescription,
+          imageUrl: "",
+          location: "Lorem Ipsum, Gedung A Lt. X",
+          capacity: "XX Orang",
+          order: 2,
+          isPublished: true,
+        },
+        {
+          name: "Fasilitas Ruang Mediasi (Placeholder)",
+          category: "Umum",
+          description: placeholderDescription,
+          imageUrl: "",
+          location: "Lorem Ipsum, Gedung A Lt. X",
+          capacity: "XX Orang",
+          order: 3,
+          isPublished: true,
+        },
+        {
+          name: "Fasilitas Umum Kampus (Placeholder)",
+          category: "Umum",
+          description: placeholderDescription,
+          imageUrl: "",
+          location: "Lorem Ipsum, Gedung A Lt. X",
+          capacity: "XX Orang",
+          order: 4,
+          isPublished: true,
+        },
+      ],
+    });
+
+    console.info("[db:seed] 4 placeholder fasilitas kampus berhasil diinisialisasi.");
+  }
 }
 
 main()
