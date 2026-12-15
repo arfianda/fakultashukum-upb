@@ -88,7 +88,7 @@ export function Hero({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
         >
           {/* Primary Academic Crimson Pill CTA */}
           <a
-            href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+            href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-[#890C25] hover:bg-[#6B081B] text-white text-xs sm:text-sm font-bold tracking-wide transition-all shadow-xl hover:shadow-2xl hover:scale-102 active:scale-98 cursor-pointer group border border-white/15"

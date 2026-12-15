@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode } from "react";
+import { PMB_HUKUM_URL } from "@/lib/constants";
 
 interface AdmissionContextType {
   isOpen: boolean;
@@ -19,7 +20,7 @@ export function AdmissionProvider({ children }: { children: ReactNode }) {
 
   const openAdmission = () => {
     if (typeof window !== "undefined") {
-      window.open("https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi", "_blank", "noopener,noreferrer");
+      window.open(PMB_HUKUM_URL, "_blank", "noopener,noreferrer");
     }
   };
   const closeAdmission = () => setIsOpen(false);

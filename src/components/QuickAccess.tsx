@@ -10,7 +10,7 @@ export function QuickAccess({ onOpenAdmission }: { onOpenAdmission?: () => void 
       sub: "PENERIMAAN & BEASISWA",
       desc: "Informasi penerimaan Sarjana Hukum (S.H.) Kelas Reguler Pagi, Reguler Malam, dan Reguler Weekend, jadwal seleksi, serta beasiswa.",
       actionText: "Alur Penerimaan",
-      href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status=",
       icon: GraduationCap,
     },
     {

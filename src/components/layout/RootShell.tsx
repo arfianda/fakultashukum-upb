@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
+import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -11,7 +12,13 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { SkipToContent } from "@/components/layout/SkipToContent";
 import { useAdmission } from "@/context/AdmissionContext";
 
-export function RootShell({ children }: { children: React.ReactNode }) {
+export function RootShell({
+  children,
+  session,
+}: {
+  children: React.ReactNode;
+  session: Session | null;
+}) {
   const pathname = usePathname();
   const isStandaloneRoute =
     pathname?.startsWith("/admin") ||
@@ -22,11 +29,11 @@ export function RootShell({ children }: { children: React.ReactNode }) {
   const { isOpen, openAdmission, closeAdmission } = useAdmission();
 
   if (isStandaloneRoute) {
-    return <SessionProvider>{children}</SessionProvider>;
+    return <SessionProvider session={session}>{children}</SessionProvider>;
   }
 
   return (
-    <SessionProvider>
+    <SessionProvider session={session}>
       <SkipToContent />
       <ScrollToTop />
       <Navbar onOpenAdmission={openAdmission} />

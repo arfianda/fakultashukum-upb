@@ -175,7 +175,7 @@ export async function changePasswordAction(input: {
   }
 }
 
-export async function logoutAction() {
+async function recordLogoutAudit() {
   try {
     const session = await auth();
     if (session?.user?.id) {
@@ -193,6 +193,14 @@ export async function logoutAction() {
   } catch {
     // Abaikan jika gagal menulis audit log saat logout
   }
+}
 
+export async function logoutAction() {
+  await recordLogoutAudit();
   await signOut({ redirectTo: "/login" });
+}
+
+export async function logoutPublicAction() {
+  await recordLogoutAudit();
+  await signOut({ redirect: false });
 }

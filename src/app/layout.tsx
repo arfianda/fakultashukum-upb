@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { AdmissionProvider } from "@/context/AdmissionContext";
 import { RootShell } from "@/components/layout/RootShell";
+import { auth } from "@/auth";
 
 const playfair = localFont({
   src: [
@@ -56,16 +57,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth();
+
   return (
     <html lang="id" className={`${playfair.variable} ${inter.variable} scroll-smooth`}>
       <body className="min-h-screen flex flex-col font-sans bg-[#F6F5F2] text-[#181A18] antialiased">
         <AdmissionProvider>
-          <RootShell>{children}</RootShell>
+          <RootShell session={session}>{children}</RootShell>
         </AdmissionProvider>
       </body>
     </html>

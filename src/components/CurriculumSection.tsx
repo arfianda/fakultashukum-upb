@@ -231,7 +231,7 @@ export function CurriculumSection({ onOpenAdmission }: { onOpenAdmission?: () =>
                 </div>
 
                 <a
-                  href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+                  href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 bg-[#710912] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#48060B] transition-colors flex items-center justify-center gap-2"

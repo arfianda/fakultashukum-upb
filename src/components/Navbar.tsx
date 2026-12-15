@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSession, signOut as clientSignOut } from "next-auth/react";
+import { logoutPublicAction } from "@/lib/actions/auth";
 import {
   User,
   Search,
@@ -24,6 +26,9 @@ import {
   Info,
   Phone,
   LogIn,
+  LogOut,
+  LayoutDashboard,
+  ShieldCheck,
   History,
 } from "lucide-react";
 import { AudiencePortalModal, AudienceType } from "@/components/AudiencePortalModal";
@@ -41,12 +46,15 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { data: session, update: updateSession } = useSession();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [audienceModalOpen, setAudienceModalOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [audienceTab, setAudienceTab] = useState<AudienceType>("mahasiswa");
@@ -54,6 +62,32 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
 
   const navRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const sessionUser = session?.user;
+  const isAuthenticated = Boolean(
+    sessionUser && (sessionUser.id || sessionUser.email || sessionUser.name)
+  );
+  const fullName = sessionUser?.name?.trim() || "Administrator";
+  const firstName = fullName.split(/\s+/)[0] || "Admin";
+  const userSubtitle =
+    sessionUser?.email ||
+    (sessionUser?.role ? `@${sessionUser.role.toLowerCase()}` : "Sivitas FH UPB");
+  const userRoleLabel = sessionUser?.role || "ADMIN";
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logoutPublicAction();
+      await clientSignOut({ redirect: false });
+      await updateSession();
+      setAdminMenuOpen(false);
+      setMobileMenuOpen(false);
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   const handleOpenAudience = (tab: AudienceType) => {
     if (tab === "mahasiswa" || tab === "dosen" || tab === "staf") {
@@ -77,6 +111,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
 
   const handleOpenMenu = (key: string) => {
     clearTimer();
+    setAdminMenuOpen(false);
     setActiveMenu(key);
   };
 
@@ -115,6 +150,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
       if (e.key === "Escape") {
         if (searchOpen) setSearchOpen(false);
         if (mobileMenuOpen) setMobileMenuOpen(false);
+        if (adminMenuOpen) setAdminMenuOpen(false);
         handleCloseMenuImmediate();
       }
     };
@@ -122,6 +158,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         handleCloseMenuImmediate();
+        setAdminMenuOpen(false);
       }
     };
 
@@ -129,6 +166,9 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
       setIsScrolled(window.scrollY > 24);
       if (activeMenu) {
         handleCloseMenuImmediate();
+      }
+      if (adminMenuOpen) {
+        setAdminMenuOpen(false);
       }
     };
 
@@ -142,13 +182,14 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
       window.removeEventListener("scroll", handleScroll);
       clearTimer();
     };
-  }, [searchOpen, mobileMenuOpen, activeMenu, handleCloseMenuImmediate, clearTimer]);
+  }, [searchOpen, mobileMenuOpen, adminMenuOpen, activeMenu, handleCloseMenuImmediate, clearTimer]);
 
   // Reset menus and drawer on pathname transition
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     if (activeMenu) setActiveMenu(null);
+    if (adminMenuOpen) setAdminMenuOpen(false);
     if (mobileMenuOpen) setMobileMenuOpen(false);
     if (searchOpen) setSearchOpen(false);
   }
@@ -291,7 +332,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
         title: "Penerimaan & Bantuan Biaya",
         desc: "Investasi pendidikan hukum berintegritas tanpa pungutan liar.",
         linkText: "DAFTAR SEKARANG",
-        href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+        href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status=",
       },
       columns: [
         {
@@ -308,7 +349,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
           links: [
             { label: "Rincian Biaya & Angsuran Bulanan", href: "/penerimaan/biaya" },
             { label: "Skema Beasiswa Prestasi & KIP-K", href: "/penerimaan/beasiswa" },
-            { label: "Pendaftaran Online (Portal SPMB)", href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi", external: true },
+            { label: "Pendaftaran Online (Portal SPMB)", href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status=", external: true },
           ],
         },
         {
@@ -811,6 +852,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
               type="button"
               onClick={() => {
                 setSearchOpen(!searchOpen);
+                setAdminMenuOpen(false);
                 handleCloseMenuImmediate();
               }}
               className="w-8 h-8 xl:w-8.5 xl:h-8.5 rounded-full flex items-center justify-center text-[#0D0D0D] hover:text-[#890C25] hover:bg-[#890C25]/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer"
@@ -820,16 +862,102 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
               <Search className="w-4 h-4 stroke-[2]" />
             </button>
 
-            {/* 3. Solid Maroon Login CTA Button */}
-            <Link
-              href="/login"
-              onClick={handleCloseMenuImmediate}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-1.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-[12px] xl:text-[12.5px] font-semibold tracking-[0.02em] rounded-full transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer shrink-0"
-              aria-label="Buka portal login terpadu sivitas akademika"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Login</span>
-            </Link>
+            {/* 3. Logged-in Admin Profile Pill OR Solid Maroon Login CTA Button */}
+            {isAuthenticated ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleCloseMenuImmediate();
+                    setSearchOpen(false);
+                    setAdminMenuOpen((prev) => !prev);
+                  }}
+                  aria-expanded={adminMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label={`Menu akun ${fullName}`}
+                  className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 bg-[#890C25] hover:bg-[#6B081B] text-white text-[12px] xl:text-[12.5px] font-semibold tracking-[0.02em] rounded-full transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer shrink-0"
+                >
+                  <span className="relative w-5 h-5 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                    <User className="w-3 h-3 text-white" />
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#890C25]"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="max-w-[84px] truncate">{firstName}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-white/85 transition-transform duration-200 ${
+                      adminMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {adminMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                      role="menu"
+                      className="absolute top-full right-0 pt-2.5 w-64 z-50 pointer-events-auto"
+                    >
+                      <div className="bg-white rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04)] border border-[#E2D9C8] p-2">
+                        {/* 1. User Info Header */}
+                        <div className="px-3 py-2.5 border-b border-[#F4ECE1] mb-1">
+                          <p className="font-serif font-bold text-[13px] text-[#0D0D0D] truncate">
+                            {fullName}
+                          </p>
+                          <p className="text-[11px] text-[#544942] truncate mt-0.5">
+                            {userSubtitle}
+                          </p>
+                          <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-[#890C25]/10 text-[#890C25] text-[10px] font-bold tracking-wider uppercase">
+                            <ShieldCheck className="w-3 h-3" />
+                            {userRoleLabel}
+                          </span>
+                        </div>
+
+                        {/* 2. Dashboard Admin Link */}
+                        <Link
+                          href="/admin"
+                          role="menuitem"
+                          onClick={() => setAdminMenuOpen(false)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-[#0D0D0D] hover:bg-[#890C25]/[0.06] hover:text-[#890C25] transition-colors"
+                        >
+                          <span className="flex items-center gap-2">
+                            <LayoutDashboard className="w-3.5 h-3.5 text-[#890C25]" />
+                            <span>Dashboard Admin</span>
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#544942]" />
+                        </Link>
+
+                        {/* 3. Keluar Sesi Action */}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={handleLogout}
+                          disabled={isLoggingOut}
+                          className="w-full flex items-center gap-2 px-3 py-2 mt-0.5 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer text-left disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>{isLoggingOut ? "Keluar Sesi..." : "Keluar Sesi"}</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                onClick={handleCloseMenuImmediate}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-1.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-[12px] xl:text-[12.5px] font-semibold tracking-[0.02em] rounded-full transition-all duration-200 shadow-xs hover:shadow-md active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#890C25] cursor-pointer shrink-0"
+                aria-label="Buka portal login terpadu sivitas akademika"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Login</span>
+              </Link>
+            )}
           </div>
 
           {/* ===================== MOBILE ACTION BUTTONS (< 1024px) ===================== */}
@@ -1204,16 +1332,61 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                 </div>
               </div>
 
-              {/* Mobile CTA */}
+              {/* Mobile CTA / Authenticated Admin Session */}
               <div className="pt-3">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors text-center flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Login Portal Sivitas</span>
-                </Link>
+                {isAuthenticated ? (
+                  <div className="rounded-xl border border-[#E2D9C8] bg-[#FAF7F2] p-3 space-y-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="relative w-9 h-9 rounded-full bg-[#890C25] text-white flex items-center justify-center shrink-0">
+                        <User className="w-4 h-4" />
+                        <span
+                          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#FAF7F2]"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-serif font-bold text-xs text-[#0D0D0D] truncate">
+                          {fullName}
+                        </p>
+                        <p className="text-[11px] text-[#544942] truncate">
+                          {userSubtitle}
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-[#890C25]/10 text-[#890C25] text-[10px] font-bold tracking-wider uppercase shrink-0">
+                        {userRoleLabel}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="w-full py-2.5 px-3 bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors text-center flex items-center justify-center gap-2"
+                      >
+                        <LayoutDashboard className="w-3.5 h-3.5" />
+                        <span>Dashboard Admin</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={isLoggingOut}
+                        className="w-full py-2.5 px-3 border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors text-center flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>{isLoggingOut ? "Keluar..." : "Keluar Sesi"}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-2.5 bg-[#890C25] hover:bg-[#6B081B] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors text-center flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>Login Portal Sivitas</span>
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>

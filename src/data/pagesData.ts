@@ -1,3 +1,5 @@
+import { PMB_HUKUM_URL } from "@/lib/constants";
+
 export interface PageSectionItem {
   title?: string;
   subtitle?: string;
@@ -161,7 +163,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Mulai Langkah Akademik Anda",
       description: "Daftarkan diri Anda pada program Sarjana Hukum Universitas Pelita Bangsa untuk Tahun Akademik 2026/2027.",
       buttonText: "Daftar Mahasiswa Baru",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "Konsultasi WhatsApp",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -235,7 +237,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Mulai Pendidikan Hukum Anda di FH UPB",
       description: "Bergabunglah bersama ribuan civitas akademika dan alumni yang berkarir di lembaga yudisial, korporasi, dan firma hukum terkemuka.",
       buttonText: "Daftar Mahasiswa Baru",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "Konsultasi via WhatsApp",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -295,7 +297,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Pilih Spesialisasi Hukum Pilihan Anda",
       description: "Konsultasikan minat keilmuan dan prospek karir Anda bersama dewan dosen penasihat akademik.",
       buttonText: "Daftar Sekarang",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
     },
   },
 
@@ -479,7 +481,7 @@ export const pagesData: Record<string, InfoPageData> = {
             title: "01. Pendaftaran Online",
             description: "Mengisi formulir registrasi akun mahasiswa baru dan memilih program pilihan.",
             badge: "Langkah 1",
-            link: { label: "Buka Formulir Pendaftaran (SPMB)", href: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi" },
+            link: { label: "Buka Formulir Pendaftaran (SPMB)", href: PMB_HUKUM_URL },
           },
           {
             title: "02. Verifikasi Berkas",
@@ -506,10 +508,16 @@ export const pagesData: Record<string, InfoPageData> = {
         ],
         items: [
           {
-            title: "Biaya Formulir & Tes Masuk",
-            subtitle: "Rp 250.000",
-            description: "Biaya administrasi seleksi dan pembukaan akun pendaftaran mahasiswa baru.",
-            badge: "Satu Kali",
+            title: "Biaya Formulir Seleksi Mandiri PTS",
+            subtitle: "Rp500.000",
+            description: "Biaya formulir pendaftaran jalur Seleksi Mandiri PTS (Reguler Pagi, Reguler Malam, dan Reguler Akhir Pekan) Kampus Cikarang & Bekasi.",
+            badge: "Mandiri PTS",
+          },
+          {
+            title: "Biaya Formulir Seleksi Beasiswa",
+            subtitle: "Rp250.000",
+            description: "Biaya formulir khusus pendaftar jalur Seleksi Beasiswa jenjang S1 Hukum melalui portal resmi SPMB UPB.",
+            badge: "Beasiswa",
           },
           {
             title: "SPP Angsuran Bulanan",
@@ -537,7 +545,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Siap Memulai Karir Yuridis Anda?",
       description: "Konsultasikan pendaftaran atau daftarkan diri Anda sekarang melalui formulir penerimaan resmi.",
       buttonText: "Isi Formulir Pendaftaran",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "WhatsApp Layanan PMB",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -585,7 +593,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Daftar Reguler Pagi 2026/2027",
       description: "Amankan kuota kursi kelas reguler pagi Anda pada gelombang pendaftaran yang sedang berjalan.",
       buttonText: "Daftar Mahasiswa Baru",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "WhatsApp Layanan PMB",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -633,7 +641,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Daftar Reguler Pagi 2026/2027",
       description: "Amankan kuota kursi kelas reguler pagi Anda pada gelombang pendaftaran yang sedang berjalan.",
       buttonText: "Daftar Mahasiswa Baru",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "WhatsApp Layanan PMB",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -681,7 +689,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Kuliah Malam Sembari Tetap Bekerja",
       description: "Tingkatkan jenjang karir Anda dengan gelar Sarjana Hukum melalui Program Reguler Malam UPB.",
       buttonText: "Daftar Reguler Malam",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "WhatsApp Tim Admisi",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -729,7 +737,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Raih Sarjana Hukum di Akhir Pekan",
       description: "Konsultasikan penyesuaian jadwal shift kerja Anda bersama tim sekretariat admisi UPB.",
       buttonText: "Daftar Reguler Weekend",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "WhatsApp Tim Admisi",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -777,7 +785,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Raih Gelar S.H. Sembari Tetap Berkarir",
       description: "Konsultasikan kesesuaian waktu kerja Anda bersama tim admisi dekanat.",
       buttonText: "Daftar Reguler Weekend",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "WhatsApp Tim Admisi",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -820,25 +828,28 @@ export const pagesData: Record<string, InfoPageData> = {
         ],
       },
       {
-        title: "Tahapan Gelombang Pendaftaran",
+        title: "Jadwal & Jalur Seleksi Aktif (PMB UPB)",
         content: [
-          "Penerimaan dibuka dalam tiga gelombang bertahap sepanjang tahun akademik berjalan:",
+          "Jadwal resmi pendaftaran Program Studi S1 Hukum (Unit 74201) pada portal SPMB Universitas Pelita Bangsa:",
         ],
         items: [
           {
-            title: "Gelombang I (Jalur Prestasi & Early Bird)",
-            description: "Bebas tes tertulis bagi nilai rapor rata-rata ≥ 85 serta prioritas alokasi beasiswa yayasan.",
-            badge: "Gelombang 1",
+            title: "Seleksi Mandiri PTS — Gelombang 7 (Cikarang & Bekasi)",
+            subtitle: "14 Okt – 14 Des 2026 • Formulir Rp500.000",
+            description: "Tersedia untuk sistem kuliah CIKARANG - Reguler Pagi, CIKARANG - Reguler Malam, CIKARANG - Reguler Akhir Pekan, dan BEKASI - Reguler Malam. Mulai kuliah: 14 Sep 2026.",
+            badge: "Dibuka • Gelombang 7",
           },
           {
-            title: "Gelombang II (Jalur Reguler)",
-            description: "Seleksi berbasis tes potensi akademik online dan verifikasi portofolio berkas.",
-            badge: "Gelombang 2",
+            title: "Seleksi Beasiswa (S1 Hukum)",
+            subtitle: "1 Nov – 14 Des 2026 • Formulir Rp250.000",
+            description: "Jalur seleksi khusus program beasiswa jenjang S1 untuk sistem kuliah BEKASI - Reguler Malam. Mulai kuliah: 14 Sep 2026.",
+            badge: "Dibuka • Beasiswa",
           },
           {
-            title: "Gelombang III (Jalur Penutupan)",
-            description: "Seleksi kuota tersisa untuk kelas reguler dan kelas karyawan.",
-            badge: "Gelombang 3",
+            title: "Jalur RPL (Transfer / Perolehan SKS)",
+            subtitle: "Jenjang S1 Hukum",
+            description: "Jalur Rekognisi Pembelajaran Lampau bagi mahasiswa pindahan atau pengakuan pengalaman kerja linier untuk konversi SKS.",
+            badge: "Jalur RPL",
           },
         ],
       },
@@ -847,7 +858,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Jangan Lewatkan Gelombang Pendaftaran",
       description: "Daftar sekarang untuk memastikan ketersediaan kursi pada peminatan pilihan Anda.",
       buttonText: "Isi Formulir Online",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
     },
   },
 
@@ -871,10 +882,16 @@ export const pagesData: Record<string, InfoPageData> = {
         ],
         items: [
           {
-            title: "Biaya Pendaftaran & Formulir",
-            subtitle: "Rp 250.000 (Satu kali)",
-            description: "Registrasi akun sistem penerimaan dan pelaksanaan tes seleksi potensi akademik online.",
-            badge: "Registrasi",
+            title: "Biaya Formulir Seleksi Mandiri PTS",
+            subtitle: "Rp500.000 (Satu kali)",
+            description: "Berlaku untuk jalur Seleksi Mandiri PTS (Reguler Pagi, Reguler Malam, dan Reguler Akhir Pekan) di Kampus Cikarang maupun Kampus Bekasi.",
+            badge: "Mandiri PTS",
+          },
+          {
+            title: "Biaya Formulir Seleksi Beasiswa",
+            subtitle: "Rp250.000 (Satu kali)",
+            description: "Berlaku untuk pendaftaran melalui jalur Seleksi Beasiswa jenjang S1 Hukum pada portal SPMB resmi UPB.",
+            badge: "Beasiswa",
           },
           {
             title: "SPP Bulanan Reguler Pagi & Malam",
@@ -903,7 +920,7 @@ export const pagesData: Record<string, InfoPageData> = {
       buttonText: "Konsultasi Keuangan WhatsApp",
       buttonHref: "https://wa.me/6281290008801",
       secondaryText: "Daftar Sekarang",
-      secondaryHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      secondaryHref: PMB_HUKUM_URL,
     },
   },
 
@@ -921,11 +938,17 @@ export const pagesData: Record<string, InfoPageData> = {
     siblings: admissionSiblings,
     sections: [
       {
-        title: "Program Beasiswa Unggulan Fakultas Hukum",
+        title: "Program Beasiswa & Bantuan Biaya PMB UPB",
         content: [
-          "Tersedia kuota beasiswa setiap tahun ajaran baru untuk mendukung calon yuris bertalenta tinggi dari berbagai latar belakang.",
+          "Universitas Pelita Bangsa menyediakan jalur Seleksi Beasiswa (Pendaftaran 1 Nov – 14 Des 2026, Formulir Rp250.000, Mulai Kuliah 14 Sep 2026) serta berbagai skema bantuan pendidikan untuk mahasiswa S1 Hukum.",
         ],
         items: [
+          {
+            title: "Seleksi Beasiswa Resmi SPMB UPB",
+            subtitle: "Formulir Rp250.000 • 1 Nov – 14 Des 2026",
+            description: "Jalur seleksi beasiswa resmi untuk jenjang S1 (termasuk Beasiswa Organisasi Serikat Pekerja / Kemitraan dan prestasi) melalui portal SPMB siAkad Cloud UPB.",
+            badge: "Portal SPMB",
+          },
           {
             title: "Beasiswa Prestasi Akademik",
             subtitle: "Potongan SPP 50% - 100%",
@@ -951,7 +974,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Ajukan Beasiswa Pendidikan Anda",
       description: "Sertakan sertifikat atau bukti prestasi pada saat melengkapi formulir pendaftaran online.",
       buttonText: "Daftar Jalur Beasiswa",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
     },
   },
 
@@ -997,7 +1020,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Buka Formulir Pendaftaran Sekarang",
       description: "Klik tombol di bawah ini untuk membuka dialog pendaftaran online langsung di layar Anda.",
       buttonText: "Daftar di Portal SPMB Online",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "Hubungi WhatsApp PMB",
       secondaryHref: "https://wa.me/6281290008801",
     },
@@ -1210,7 +1233,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Kembangkan Potensi Anda di Kampus Merah",
       description: "Jadilah bagian dari generasi yuris muda yang berprestasi dan memberi dampak nyata bagi penegakan keadilan.",
       buttonText: "Daftar Mahasiswa Baru",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
     },
   },
 
@@ -1424,7 +1447,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Ingin Mengukir Prestasi Bersama Kami?",
       description: "Dapatkan bimbingan intensif dari para dosen pakar dan praktisi peradilan terkemuka.",
       buttonText: "Daftar Mahasiswa Baru",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
     },
   },
 
@@ -1889,7 +1912,7 @@ export const pagesData: Record<string, InfoPageData> = {
       title: "Pendaftaran Mahasiswa Baru Dibuka",
       description: "Dapatkan bimbingan pendaftaran langsung dari staf admisi resmi Fakultas Hukum UPB.",
       buttonText: "Buka Pendaftaran PMB",
-      buttonHref: "https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi",
+      buttonHref: PMB_HUKUM_URL,
       secondaryText: "Lihat Program Sarjana",
       secondaryHref: "/akademik/program-sarjana-hukum",
     },

@@ -38,7 +38,7 @@ export function AdmissionModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (typeof window !== "undefined") {
-      window.open("https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi", "_blank", "noopener,noreferrer");
+      window.open("https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status=", "_blank", "noopener,noreferrer");
     }
     setRegNumber(`FH-UPB-2026-${Math.floor(1000 + Math.random() * 9000)}`);
     setSubmitted(true);
@@ -105,7 +105,7 @@ export function AdmissionModal({
                 Selesai &amp; Kembali
               </button>
               <a
-                href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+                href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onClose}
@@ -234,7 +234,7 @@ export function AdmissionModal({
 
               <div className="text-center pt-1">
                 <a
-                  href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+                  href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onClose}

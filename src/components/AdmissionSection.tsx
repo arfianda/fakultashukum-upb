@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ChevronRight } from "lucide-react";
+import { PMB_HUKUM_URL } from "@/lib/constants";
 
 export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
   const steps = [
@@ -28,6 +29,11 @@ export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => 
   ];
 
   const scholarships = [
+    {
+      name: "Seleksi Beasiswa Resmi SPMB UPB",
+      benefit: "Formulir Rp250.000 • 1 Nov – 14 Des 2026",
+      criteria: "Jalur seleksi beasiswa jenjang S1 Hukum (termasuk Beasiswa Serikat Pekerja / Kemitraan) di portal resmi PMB UPB.",
+    },
     {
       name: "Beasiswa Prestasi Akademik",
       benefit: "Potongan SPP 50% - 100%",
@@ -63,7 +69,7 @@ export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => 
           </div>
 
           <a
-            href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+            href={PMB_HUKUM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 md:mt-0 inline-flex items-center gap-2 px-6 py-3 bg-[#710912] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#48060B] transition-colors"
@@ -117,8 +123,12 @@ export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => 
 
               <div className="space-y-3 pb-6 border-b border-[#E2D9C8] text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#544942]">Biaya Formulir &amp; Tes Masuk</span>
-                  <span className="font-bold text-[#0D0D0D]">Rp 250.000</span>
+                  <span className="text-[#544942]">Formulir Seleksi Mandiri PTS</span>
+                  <span className="font-bold text-[#0D0D0D]">Rp500.000</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#544942]">Formulir Seleksi Beasiswa</span>
+                  <span className="font-bold text-[#0D0D0D]">Rp250.000</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[#544942]">SPP Angsuran Bulanan (Mulai dari)</span>
@@ -137,7 +147,7 @@ export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => 
 
             <div className="pt-6">
               <a
-                href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+                href={PMB_HUKUM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-center w-full py-3 bg-[#710912] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#48060B] transition-colors"
@@ -184,7 +194,7 @@ export function AdmissionSection({ onOpenAdmission }: { onOpenAdmission?: () => 
             <div className="pt-4 border-t border-[#F4ECE1] flex items-center justify-between text-xs text-[#544942]">
               <span>Pendaftaran beasiswa diverifikasi secara bertahap.</span>
               <a
-                href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+                href={PMB_HUKUM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-bold text-[#710912] hover:text-[#48060B] hover:underline uppercase"

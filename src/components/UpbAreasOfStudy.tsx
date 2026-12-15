@@ -205,7 +205,7 @@ export function UpbAreasOfStudy({ onOpenAdmission }: { onOpenAdmission?: () => v
 
             <div className="flex gap-3">
               <a
-                href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+                href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setActiveArea(null)}

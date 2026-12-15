@@ -422,7 +422,7 @@ export default function UniversalLoginPage() {
           <div className="mt-8 pt-6 border-t border-[#E2D9C8] text-center text-xs text-[#544942]">
             <span>Belum memiliki akun sivitas? Akun sivitas dibuat oleh Administrator Fakultas. Calon mahasiswa baru dapat menuju </span>
             <a
-              href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi"
+              href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-[#710912] hover:underline inline-flex items-center gap-1"
