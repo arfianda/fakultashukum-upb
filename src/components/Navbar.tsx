@@ -1013,6 +1013,7 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
                           alt={megaMenuData[activeMenu].featured.title}
                           fill
                           sizes="288px"
+                          loading="eager"
                           className="object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>

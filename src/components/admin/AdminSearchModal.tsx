@@ -130,7 +130,7 @@ export function AdminSearchModal({
                 }}
                 className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[#FAF7F2] text-xs font-semibold text-[#0D0D0D] text-left transition-colors"
               >
-                <span>Kalender Kuliah Tamu &amp; Sidang Semu</span>
+                <span>Jadwal Lab Peradilan Semu</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#9C8F85]" />
               </button>
             </div>

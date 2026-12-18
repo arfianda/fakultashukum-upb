@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -33,26 +33,20 @@ const ROLE_SHORTCUTS = [
     icon: GraduationCap,
   },
   {
-    key: "dosen",
-    label: "Dosen",
-    identifier: "dosen@pelitabangsa.ac.id",
-    icon: BookOpen,
-  },
-  {
-    key: "staf",
-    label: "Staf",
-    identifier: "staff@pelitabangsa.ac.id",
-    icon: Building2,
-  },
-  {
     key: "pimpinan",
     label: "Pimpinan",
     identifier: "dekan@pelitabangsa.ac.id",
     icon: Landmark,
   },
   {
-    key: "administrator",
-    label: "Administrator",
+    key: "admin",
+    label: "Admin",
+    identifier: "admin@pelitabangsa.ac.id",
+    icon: Building2,
+  },
+  {
+    key: "superadmin",
+    label: "SuperAdmin",
     identifier: "superadmin@pelitabangsa.ac.id",
     icon: ShieldCheck,
   },
@@ -60,7 +54,6 @@ const ROLE_SHORTCUTS = [
 
 export default function UniversalLoginPage() {
   const router = useRouter();
-  const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -229,7 +222,7 @@ export default function UniversalLoginPage() {
               Pintu Masuk Terpadu
             </h2>
             <p className="text-xs sm:text-sm text-[#544942] leading-relaxed">
-              Autentikasi resmi untuk <strong>Mahasiswa</strong>, <strong>Dosen</strong>, <strong>Staf</strong>, <strong>Pimpinan</strong>, dan <strong>Administrator</strong> Fakultas Hukum UPB.
+              Autentikasi resmi untuk <strong>SuperAdmin</strong>, <strong>Admin</strong>, <strong>Pimpinan (Dekan &amp; Kaprodi)</strong>, dan <strong>Mahasiswa</strong> Fakultas Hukum UPB.
             </p>
           </div>
 
@@ -248,13 +241,8 @@ export default function UniversalLoginPage() {
                     type="button"
                     onClick={() => {
                       setIdentifier(shortcut.identifier);
+                      setPassword("FhUpb@2026");
                       setErrorMessage("");
-                      if (shortcut.key === "administrator") {
-                        setPassword("");
-                        passwordInputRef.current?.focus();
-                      } else {
-                        setPassword("FhUpb@2026");
-                      }
                     }}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       isSelected
@@ -269,7 +257,7 @@ export default function UniversalLoginPage() {
               })}
             </div>
             <p className="mt-2 text-[11px] text-[#73655D]">
-              Klik peran <strong>Mahasiswa / Dosen / Staf / Pimpinan</strong> untuk mengisi email &amp; sandi sementara (<code>FhUpb@2026</code>), lalu tekan <strong>Masuk ke Sistem Terpadu</strong>.
+              Klik peran <strong>Mahasiswa / Pimpinan / Admin / SuperAdmin</strong> untuk mengisi email &amp; sandi sementara (<code>FhUpb@2026</code>), lalu tekan <strong>Masuk ke Sistem Terpadu</strong>.
             </p>
           </div>
 
@@ -365,7 +353,6 @@ export default function UniversalLoginPage() {
 
               <div className="relative">
                 <input
-                  ref={passwordInputRef}
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}

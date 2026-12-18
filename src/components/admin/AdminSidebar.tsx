@@ -71,21 +71,15 @@ export function AdminSidebar({
     "ADMIN",
     "DEKAN",
     "WADEK",
-    "DOSEN",
-    "STAFF",
     "MAHASISWA",
-    "KEPALA_LAB",
   ];
 
   const roleBrandSubtitle: Record<string, string> = {
     SUPER_ADMIN: "Pusat Kelola Fakultas",
     ADMIN: "Pusat Kelola Fakultas",
-    DEKAN: "Portal Pimpinan Dekanat",
-    WADEK: "Portal Pimpinan Dekanat",
-    DOSEN: "Portal Dewan Dosen",
-    STAFF: "Portal Staf & Admin",
-    MAHASISWA: "Portal Sivitas Mahasiswa",
-    KEPALA_LAB: "Portal Laboratorium Hukum",
+    DEKAN: "Portal Pimpinan (Dekan / Kaprodi)",
+    WADEK: "Portal Pimpinan (Dekan / Kaprodi)",
+    MAHASISWA: "Portal Mahasiswa",
   };
 
   const allNavItems = [
@@ -205,7 +199,7 @@ export function AdminSidebar({
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-serif font-bold text-base tracking-tight text-[#0D0D0D]">
-                      Lintas Hukum
+                      Dashboard
                     </span>
                     <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-[#EFE5D2] text-[#710912] border border-[#EFE5D2]/60 shrink-0">
                       FH UPB

@@ -484,7 +484,7 @@ export function AdminCreateModal({
                 required
                 value={eventTitle}
                 onChange={(e) => setEventTitle(e.target.value)}
-                placeholder="Contoh: Kuliah Tamu: Transformasi Regulasi Kecerdasan Buatan..."
+                placeholder="Contoh: Simulasi Sidang Perdata: Sengketa Kontrak Bisnis..."
                 className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-2xl text-xs text-[#0D0D0D] focus:border-[#710912] focus:outline-none"
               />
             </div>

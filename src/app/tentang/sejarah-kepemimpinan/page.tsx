@@ -2,7 +2,7 @@ import React from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, ExternalLink, History, Landmark } from "lucide-react";
+import { ArrowRight, Calendar, ExternalLink, History, Landmark, User } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import {
   getAllLeadershipPeriods,
@@ -36,18 +36,29 @@ function LeaderPortraitCard({
   const isCurrent = variant === "current";
 
   const imageBlock = (
-    <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E4E1DB] overflow-hidden">
-      <Image
-        src={member.displayPhotoUrl}
-        alt={member.displayName}
-        fill
-        sizes={
-          isCurrent
-            ? "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            : "(max-width: 768px) 100vw, 25vw"
-        }
-        className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
-      />
+    <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E4E1DB] overflow-hidden flex items-center justify-center">
+      {member.displayPhotoUrl ? (
+        <Image
+          src={member.displayPhotoUrl}
+          alt={member.displayName}
+          fill
+          sizes={
+            isCurrent
+              ? "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              : "(max-width: 768px) 100vw, 25vw"
+          }
+          className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
+        />
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-2 text-[#9C8F85] px-4 text-center">
+          <div className="w-16 h-16 rounded-full bg-white border border-[#E4E1DB] flex items-center justify-center">
+            <User className="w-7 h-7 text-[#890C25]/45" />
+          </div>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[#73655D]">
+            Arsip Kepemimpinan
+          </span>
+        </div>
+      )}
     </div>
   );
 

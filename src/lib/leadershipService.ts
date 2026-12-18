@@ -90,8 +90,8 @@ export function mapLeadershipPeriod(period: {
       const displayNip = m.customNip?.trim() || m.faculty?.nip || null;
       const displayPhotoUrl =
         m.customPhotoUrl?.trim() ||
-        m.faculty?.profileImage ||
-        "/images/jajaran/dekan-fh.jpg";
+        m.faculty?.profileImage?.trim() ||
+        "";
       const facultySlug = m.faculty
         ? createFacultyProfileSlug(m.faculty.name, m.faculty.titles)
         : null;
@@ -148,6 +148,8 @@ export async function ensureLeadershipSeeded(): Promise<void> {
       const dekanId = findFacultyId("FHUPB-002", "Zulkarnaen");
       const kaprodiId = findFacultyId("FHUPB-003", "Wulan Windiarti");
       const wadekId = findFacultyId("FHUPB-001", "Wening Ken");
+      const septiId = findFacultyId("FHUPB-SEPTI", "Septi");
+      const triasId = findFacultyId("FHUPB-TRIAS", "Trias");
 
       await prisma.$transaction(async (tx) => {
         const doubleCheck = await tx.leadershipPeriod.count();
@@ -208,6 +210,78 @@ export async function ensureLeadershipSeeded(): Promise<void> {
                   roleTitle: "Ketua Program Studi Ilmu Hukum",
                   displayOrder: 3,
                   customName: kaprodiId ? null : "Dr. Wulan Windiarti, S.H., M.H",
+                },
+              ],
+            },
+          },
+        });
+
+        await tx.leadershipPeriod.create({
+          data: {
+            label: "2024 – 2025",
+            startDate: new Date("2024-01-01T00:00:00.000Z"),
+            endDate: new Date("2025-09-30T00:00:00.000Z"),
+            isCurrent: false,
+            description:
+              "Kemandirian Fakultas (FH): Resmi berdiri mandiri sebagai Fakultas Hukum Universitas Pelita Bangsa dengan struktur dekanat perdana.",
+            displayOrder: 3,
+            members: {
+              create: [
+                {
+                  facultyId: septiId,
+                  roleTitle: "Dekan Fakultas Hukum",
+                  displayOrder: 1,
+                  customName: septiId ? null : "Ibu Septi Ayu",
+                },
+                {
+                  facultyId: triasId,
+                  roleTitle: "Ketua Program Studi Ilmu Hukum",
+                  displayOrder: 2,
+                  customName: triasId ? null : "Bapak Trias",
+                },
+              ],
+            },
+          },
+        });
+
+        await tx.leadershipPeriod.create({
+          data: {
+            label: "2022 – 2024",
+            startDate: new Date("2022-01-01T00:00:00.000Z"),
+            endDate: new Date("2024-01-01T00:00:00.000Z"),
+            isCurrent: false,
+            description:
+              "Fase Transisi (FIKT): Transisi & penguatan mutu Program Studi Ilmu Hukum di bawah naungan FIKT menuju kemandirian kelembagaan.",
+            displayOrder: 4,
+            members: {
+              create: [
+                {
+                  facultyId: septiId,
+                  roleTitle: "Ketua Program Studi Ilmu Hukum",
+                  displayOrder: 1,
+                  customName: septiId ? null : "Ibu Septi Ayu",
+                },
+              ],
+            },
+          },
+        });
+
+        await tx.leadershipPeriod.create({
+          data: {
+            label: "2019 – 2022",
+            startDate: new Date("2019-01-01T00:00:00.000Z"),
+            endDate: new Date("2022-01-01T00:00:00.000Z"),
+            isCurrent: false,
+            description:
+              "Fase Perintisan (FEBIS): Awal perjalanan Program Studi Ilmu Hukum di bawah naungan Fakultas Ekonomi, Bisnis, dan Ilmu Sosial (FEBIS) Universitas Pelita Bangsa.",
+            displayOrder: 5,
+            members: {
+              create: [
+                {
+                  facultyId: null,
+                  roleTitle: "Ketua Program Studi Ilmu Hukum",
+                  displayOrder: 1,
+                  customName: "Ibu Syifa & Ibu Arum",
                 },
               ],
             },

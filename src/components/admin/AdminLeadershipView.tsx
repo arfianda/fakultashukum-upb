@@ -17,6 +17,7 @@ import {
   Calendar,
   History,
   Users,
+  User,
 } from "lucide-react";
 import type { FacultyItem } from "@/data/initialData";
 import type {
@@ -417,8 +418,8 @@ export function AdminLeadershipView({
   );
   const previewPhotoUrl =
     memberCustomPhotoUrl.trim() ||
-    (memberMode === "faculty" ? selectedFacultyObj?.profileImage : "") ||
-    "/images/jajaran/dekan-fh.jpg";
+    (memberMode === "faculty" ? selectedFacultyObj?.profileImage?.trim() : "") ||
+    "";
 
   return (
     <div className="space-y-6">
@@ -596,14 +597,18 @@ export function AdminLeadershipView({
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-[#E2D9C8] bg-[#FAF7F2]/40 hover:bg-[#FAF7F2] transition-colors"
                   >
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="relative w-14 h-18 rounded-xl overflow-hidden border border-[#E2D9C8] bg-white shrink-0">
-                        <Image
-                          src={member.displayPhotoUrl}
-                          alt={member.displayName}
-                          fill
-                          sizes="56px"
-                          className="object-cover object-top"
-                        />
+                      <div className="relative w-14 h-18 rounded-xl overflow-hidden border border-[#E2D9C8] bg-[#FAF7F2] shrink-0 flex items-center justify-center">
+                        {member.displayPhotoUrl ? (
+                          <Image
+                            src={member.displayPhotoUrl}
+                            alt={member.displayName}
+                            fill
+                            sizes="56px"
+                            className="object-cover object-top"
+                          />
+                        ) : (
+                          <User className="w-5 h-5 text-[#9C8F85]" />
+                        )}
                       </div>
 
                       <div className="min-w-0">
@@ -965,14 +970,18 @@ export function AdminLeadershipView({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="relative w-12 h-16 rounded-lg overflow-hidden border border-[#E2D9C8] bg-white shrink-0">
-                    <Image
-                      src={previewPhotoUrl}
-                      alt="Preview Foto"
-                      fill
-                      sizes="48px"
-                      className="object-cover object-top"
-                    />
+                  <div className="relative w-12 h-16 rounded-lg overflow-hidden border border-[#E2D9C8] bg-[#FAF7F2] shrink-0 flex items-center justify-center">
+                    {previewPhotoUrl ? (
+                      <Image
+                        src={previewPhotoUrl}
+                        alt="Preview Foto"
+                        fill
+                        sizes="48px"
+                        className="object-cover object-top"
+                      />
+                    ) : (
+                      <User className="w-4 h-4 text-[#9C8F85]" />
+                    )}
                   </div>
                   <input
                     type="text"

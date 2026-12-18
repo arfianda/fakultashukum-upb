@@ -7,3 +7,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Aturan Scope Dashboard & Autentikasi (FH UPB)
+
+- **Nama Brand Dashboard**: Gunakan **Dashboard** (`FH UPB`) di sidebar dan UI terautentikasi — **jangan** gunakan nama *Lintas Hukum*.
+- **Scope Pengguna Dashboard**: Disiplinkan peran pengguna dashboard pada 4 peran utama berikut:
+  1. **SuperAdmin** (`SUPER_ADMIN`) — `superadmin@pelitabangsa.ac.id`
+  2. **Admin** (`ADMIN`) — `admin@pelitabangsa.ac.id`
+  3. **Pimpinan (Dekan, Kaprodi)** (`DEKAN` / `WADEK`) — `dekan@pelitabangsa.ac.id`
+  4. **Mahasiswa** (`MAHASISWA`) — `mahasiswa@pelitabangsa.ac.id`
+- **Jadwal Lab Peradilan Semu**: Widget dan pencarian jadwal di dashboard harus menggunakan **Jadwal Lab Peradilan Semu** (bukan *Jadwal & Kuliah Tamu*). Peran **Mahasiswa** hanya melihat jadwal (tanpa tombol tambah/kelola).
+- **Uji Coba Login (`/login`)**: Pintasan peran sementara di `/login` hanya untuk 4 peran di atas dengan sandi sementara `FhUpb@2026`.

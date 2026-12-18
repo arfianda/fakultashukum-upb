@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ExternalLink, History, Landmark } from "lucide-react";
+import { ArrowRight, ExternalLink, History, Landmark, User } from "lucide-react";
 import { FacultyItem } from "@/data/initialData";
 import type { LeadershipPeriodDTO } from "@/lib/leadershipService";
 import { LeadershipArchive } from "@/components/LeadershipArchive";
@@ -103,14 +103,22 @@ export function HomeLeadershipTeaser({
         <div className={`grid ${gridLayoutClass}`}>
           {leaders.map((leader, idx) => {
             const cardImage = (
-              <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E4E1DB] overflow-hidden">
-                <Image
-                  src={leader.photoUrl}
-                  alt={leader.displayName}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
-                />
+              <div className="relative w-full aspect-[3/4] bg-[#FAF7F2] border-b border-[#E4E1DB] overflow-hidden flex items-center justify-center">
+                {leader.photoUrl ? (
+                  <Image
+                    src={leader.photoUrl}
+                    alt={leader.displayName}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover object-top group-hover:scale-103 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-2 text-[#9C8F85] px-4 text-center">
+                    <div className="w-16 h-16 rounded-full bg-white border border-[#E4E1DB] flex items-center justify-center">
+                      <User className="w-7 h-7 text-[#890C25]/45" />
+                    </div>
+                  </div>
+                )}
               </div>
             );
 

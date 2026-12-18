@@ -125,19 +125,15 @@ export function AdminOverviewView({
 
   const roleSubtitleMap: Record<string, string> = {
     SUPER_ADMIN:
-      "Ringkasan operasional akademik & publikasi hukum (Super Administrator)",
+      "Ringkasan operasional akademik & publikasi hukum (SuperAdmin)",
     ADMIN:
-      "Ringkasan pengelolaan portal akademik & publikasi Fakultas Hukum UPB",
+      "Ringkasan pengelolaan portal akademik & publikasi Fakultas Hukum UPB (Admin)",
     DEKAN:
-      "Ringkasan eksekutif pimpinan dekanat, capaian riset, dan agenda Fakultas Hukum UPB",
+      "Ringkasan eksekutif pimpinan dekanat, capaian riset, dan jadwal lab Fakultas Hukum UPB",
     WADEK:
-      "Ringkasan eksekutif wakil dekan, pengawasan akademik, dan agenda Fakultas Hukum UPB",
-    DOSEN:
-      "Portal akademik dosen pengajar, jadwal perkuliahan, dan publikasi riset Fakultas Hukum UPB",
-    STAFF:
-      "Portal operasional staf administrasi, layanan persuratan, dan agenda Fakultas Hukum UPB",
+      "Ringkasan eksekutif pimpinan program studi, pengawasan akademik, dan jadwal lab Fakultas Hukum UPB",
     MAHASISWA:
-      "Portal akademik mahasiswa, jadwal praktikum peradilan semu, dan informasi Fakultas Hukum UPB",
+      "Portal akademik mahasiswa, jadwal Lab Peradilan Semu, dan informasi Fakultas Hukum UPB",
   };
   const greetingSubtitle =
     roleSubtitleMap[activeRole] ||
@@ -486,7 +482,7 @@ export function AdminOverviewView({
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#710912]" />
                 <span className="text-xs font-bold text-[#0D0D0D]">
-                  Jadwal &amp; Kuliah Tamu
+                  Jadwal Lab Peradilan Semu
                 </span>
               </div>
               <div className="flex items-center gap-1 text-[#73655D]">
@@ -598,17 +594,19 @@ export function AdminOverviewView({
                         : selectedDayInfo?.shortLabel}
                     </p>
                     <p className="text-[11px] text-[#73655D] mt-0.5">
-                      Jadwal seminar, kuliah tamu, atau sidang akan tampil di sini.
+                      Jadwal praktik sidang semu, sesi laboratorium, atau agenda terkait akan tampil di sini.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onOpenCreateModal("event")}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-[11px] font-semibold transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Tambah Agenda</span>
-                  </button>
+                  {activeRole !== "MAHASISWA" && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCreateModal("event")}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Tambah Jadwal</span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 displayedEvents.slice(0, 3).map((ev) => (
@@ -792,7 +790,11 @@ export function AdminOverviewView({
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF7F2] hover:bg-[#710912] border border-[#E2D9C8] hover:border-[#710912] text-xs font-semibold text-[#0D0D0D] hover:text-white transition-all cursor-pointer self-start sm:self-auto"
           >
             <Calendar className="w-3.5 h-3.5" />
-            <span>Kelola Semua Agenda</span>
+            <span>
+              {activeRole === "MAHASISWA"
+                ? "Lihat Semua Jadwal"
+                : "Kelola Semua Jadwal"}
+            </span>
           </button>
         </div>
 
@@ -802,7 +804,7 @@ export function AdminOverviewView({
               Belum ada jadwal terpasang untuk {selectedDayInfo?.shortLabel}
             </p>
             <p className="text-[11px] text-[#73655D]">
-              Pilih tanggal lain pada kalender mingguan atau tambahkan agenda akademik baru.
+              Pilih tanggal lain pada kalender mingguan atau tambahkan jadwal lab peradilan semu baru.
             </p>
           </div>
         ) : (
