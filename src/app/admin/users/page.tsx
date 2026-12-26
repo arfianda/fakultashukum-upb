@@ -7,6 +7,7 @@ import {
   ROLE_LABELS,
   getManageableRoles,
 } from "@/lib/rbac";
+import { getEsignBadgeCountForRole } from "@/lib/esign-queries";
 import type { RoleType } from "@/lib/validations/auth";
 import { UsersManagementClient } from "./UsersManagementClient";
 
@@ -58,7 +59,8 @@ export default async function AdminUsersPage({
     where.isActive = false;
   }
 
-  const [totalCount, users, labs, activeSuperAdminCount] = await Promise.all([
+  const [totalCount, users, labs, activeSuperAdminCount, esignCount] =
+    await Promise.all([
     prisma.user.count({ where }),
     prisma.user.findMany({
       where,
@@ -103,6 +105,7 @@ export default async function AdminUsersPage({
         isActive: true,
       },
     }),
+    getEsignBadgeCountForRole(currentUser.role),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -129,6 +132,7 @@ export default async function AdminUsersPage({
       labs={labs}
       manageableRoles={manageableRoles}
       activeSuperAdminCount={activeSuperAdminCount}
+      esignCount={esignCount}
       filters={{
         q,
         role: validRole || "",

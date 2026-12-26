@@ -20,7 +20,6 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  // Sementara: seluruh pengguna terautentikasi dapat mengakses dashboard Lintas Hukum
   const user = await requireAuthenticatedUser();
 
   const [
@@ -34,7 +33,7 @@ export default async function AdminDashboardPage() {
     dbFacilitiesRaw,
     dbStudyCentersRaw,
   ] = await Promise.all([
-    getAdminDashboardSummary(),
+    getAdminDashboardSummary({ role: user.role, userId: user.id }),
     prisma.post.findMany({
       orderBy: { createdAt: "desc" },
       include: {

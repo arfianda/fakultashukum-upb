@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Search,
-  X,
   FileText,
   Calendar,
   Users,
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 import { PostItem, EventItem, FacultyItem } from "@/data/initialData";
 import { AdminViewType } from "./AdminSidebar";
@@ -20,6 +19,7 @@ interface AdminSearchModalProps {
   events: EventItem[];
   faculty: FacultyItem[];
   onNavigateToView: (view: AdminViewType) => void;
+  userRole?: string;
 }
 
 export function AdminSearchModal({
@@ -29,7 +29,12 @@ export function AdminSearchModal({
   events,
   faculty,
   onNavigateToView,
+  userRole,
 }: AdminSearchModalProps) {
+  const router = useRouter();
+  const isAdminGroup = ["SUPER_ADMIN", "ADMIN", "DEKAN", "WADEK"].includes(
+    userRole || ""
+  );
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -48,20 +53,33 @@ export function AdminSearchModal({
 
   if (!isOpen) return null;
 
-  const filteredPosts = posts.filter((p) =>
-    p.title.toLowerCase().includes(query.toLowerCase()) ||
-    p.category.toLowerCase().includes(query.toLowerCase())
-  ).slice(0, 3);
+  const filteredPosts = !isAdminGroup
+    ? []
+    : posts
+        .filter(
+          (p) =>
+            p.title.toLowerCase().includes(query.toLowerCase()) ||
+            p.category.toLowerCase().includes(query.toLowerCase())
+        )
+        .slice(0, 3);
 
-  const filteredEvents = events.filter((e) =>
-    e.title.toLowerCase().includes(query.toLowerCase()) ||
-    e.speaker.toLowerCase().includes(query.toLowerCase())
-  ).slice(0, 3);
+  const filteredEvents = events
+    .filter(
+      (e) =>
+        e.title.toLowerCase().includes(query.toLowerCase()) ||
+        e.speaker.toLowerCase().includes(query.toLowerCase())
+    )
+    .slice(0, 3);
 
-  const filteredFaculty = faculty.filter((f) =>
-    f.name.toLowerCase().includes(query.toLowerCase()) ||
-    f.specialization.toLowerCase().includes(query.toLowerCase())
-  ).slice(0, 3);
+  const filteredFaculty = !isAdminGroup
+    ? []
+    : faculty
+        .filter(
+          (f) =>
+            f.name.toLowerCase().includes(query.toLowerCase()) ||
+            f.specialization.toLowerCase().includes(query.toLowerCase())
+        )
+        .slice(0, 3);
 
   const hasResults =
     filteredPosts.length > 0 ||
@@ -113,16 +131,18 @@ export function AdminSearchModal({
                 <span>Buka Dashboard Utama</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#9C8F85]" />
               </button>
-              <button
-                onClick={() => {
-                  onNavigateToView("articles");
-                  onClose();
-                }}
-                className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[#FAF7F2] text-xs font-semibold text-[#0D0D0D] text-left transition-colors"
-              >
-                <span>Kelola Publikasi &amp; Naskah Riset</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#9C8F85]" />
-              </button>
+              {isAdminGroup && (
+                <button
+                  onClick={() => {
+                    onNavigateToView("articles");
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between p-2.5 rounded-md hover:bg-[#FAF7F2] text-xs font-semibold text-[#0D0D0D] text-left transition-colors"
+                >
+                  <span>Kelola Publikasi &amp; Naskah Riset</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#73655D]" />
+                </button>
+              )}
               <button
                 onClick={() => {
                   onNavigateToView("agenda");
@@ -131,6 +151,16 @@ export function AdminSearchModal({
                 className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[#FAF7F2] text-xs font-semibold text-[#0D0D0D] text-left transition-colors"
               >
                 <span>Jadwal Lab Peradilan Semu</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#9C8F85]" />
+              </button>
+              <button
+                onClick={() => {
+                  onClose();
+                  router.push("/admin/esign");
+                }}
+                className="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-[#FAF7F2] text-xs font-semibold text-[#0D0D0D] text-left transition-colors"
+              >
+                <span>Layanan E-Sign</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#9C8F85]" />
               </button>
             </div>

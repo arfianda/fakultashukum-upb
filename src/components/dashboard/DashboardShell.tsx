@@ -8,13 +8,8 @@ import type { RoleType } from "@/lib/validations/auth";
 import {
   Scale,
   LayoutDashboard,
-  FlaskConical,
-  Building2,
-  BookOpen,
-  Briefcase,
-  GraduationCap,
   KeyRound,
-  ShieldCheck,
+  FileSignature,
   LogOut,
   ExternalLink,
   Menu,
@@ -33,138 +28,78 @@ interface DashboardShellProps {
   children: React.ReactNode;
 }
 
-interface MenuItem {
-  label: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  roles: RoleType[];
-}
-
-const MENU_ITEMS: MenuItem[] = [
-  {
-    label: "Ringkasan Portal",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    roles: [
-      "SUPER_ADMIN",
-      "ADMIN",
-      "KEPALA_LAB",
-      "DEKAN",
-      "WADEK",
-      "DOSEN",
-      "STAFF",
-      "MAHASISWA",
-    ],
-  },
-  {
-    label: "Laboratorium Hukum",
-    href: "/dashboard/lab",
-    icon: FlaskConical,
-    roles: ["KEPALA_LAB"],
-  },
-  {
-    label: "Pimpinan & Dekanat",
-    href: "/dashboard/pimpinan",
-    icon: Building2,
-    roles: ["DEKAN", "WADEK"],
-  },
-  {
-    label: "Portal Dosen",
-    href: "/dashboard/dosen",
-    icon: BookOpen,
-    roles: ["DOSEN"],
-  },
-  {
-    label: "Operasional Staf",
-    href: "/dashboard/staff",
-    icon: Briefcase,
-    roles: ["STAFF"],
-  },
-  {
-    label: "Portal Mahasiswa",
-    href: "/dashboard/mahasiswa",
-    icon: GraduationCap,
-    roles: ["MAHASISWA"],
-  },
-  {
-    label: "Panel Admin CMS",
-    href: "/admin",
-    icon: ShieldCheck,
-    roles: ["SUPER_ADMIN", "ADMIN"],
-  },
-  {
-    label: "Ganti Kata Sandi",
-    href: "/dashboard/ganti-password",
-    icon: KeyRound,
-    roles: [
-      "SUPER_ADMIN",
-      "ADMIN",
-      "KEPALA_LAB",
-      "DEKAN",
-      "WADEK",
-      "DOSEN",
-      "STAFF",
-      "MAHASISWA",
-    ],
-  },
-];
-
 export function DashboardShell({ user, children }: DashboardShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleMenus = MENU_ITEMS.filter((item) =>
-    item.roles.includes(user.role)
-  );
+  const navItems = [
+    {
+      label: "Dashboard Utama",
+      href: "/admin",
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Layanan E-Sign",
+      href: "/admin/esign",
+      icon: FileSignature,
+    },
+    {
+      label: "Ganti Kata Sandi",
+      href: "/dashboard/ganti-password",
+      icon: KeyRound,
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#0D0D0D] font-sans flex">
-      {/* Mobile Backdrop */}
+    <div className="min-h-screen bg-[#F6F5F2] text-[#0D0D0D] font-sans flex">
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-68 bg-white border-r border-[#E2D9C8] flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2D9C8] flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div>
-          {/* Brand Header */}
-          <div className="p-6 border-b border-[#E2D9C8] flex items-center justify-between">
-            <Link href="/dashboard" className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-[#570000] text-white flex items-center justify-center shrink-0">
+          <div className="px-5 py-4 border-b border-[#E2D9C8] flex items-center justify-between">
+            <Link href="/admin" className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-md bg-[#710912] text-[#EFE5D2] flex items-center justify-center shrink-0">
                 <Scale className="w-4 h-4" />
               </div>
               <div>
-                <span className="font-serif font-bold text-base text-[#0D0D0D] block leading-tight">
-                  Portal Sivitas
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#570000] block">
-                  Fakultas Hukum UPB
+                <div className="flex items-center gap-1.5">
+                  <span className="font-serif font-bold text-sm text-[#0D0D0D] leading-tight">
+                    Dashboard
+                  </span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE5D2] text-[#710912]">
+                    FH UPB
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#5C5854] block">
+                  {user.roleLabel}
                 </span>
               </div>
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="lg:hidden p-1 text-[#544942] hover:text-[#0D0D0D]"
+              className="lg:hidden p-2 rounded-md text-[#544942] hover:bg-[#FAF7F2] hover:text-[#0D0D0D]"
               aria-label="Tutup menu"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Role Menu */}
-          <nav className="p-4 space-y-1">
-            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#73655D]">
-              Menu {user.roleLabel}
+          <nav className="p-3 space-y-0.5" aria-label="Menu Akun">
+            <div className="px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#73655D]">
+              Navigasi
             </div>
-            {visibleMenus.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
               return (
@@ -172,15 +107,15 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-[#570000] text-white"
+                      ? "bg-[#710912] text-white"
                       : "text-[#544942] hover:bg-[#FAF7F2] hover:text-[#0D0D0D]"
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 ${
-                      isActive ? "text-[#E8D8B0]" : "text-[#73655D]"
+                      isActive ? "text-[#EFE5D2]" : "text-[#73655D]"
                     }`}
                   />
                   <span>{item.label}</span>
@@ -190,11 +125,12 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </nav>
         </div>
 
-        {/* Bottom Links */}
-        <div className="p-4 border-t border-[#E2D9C8] space-y-2">
+        <div className="p-3 border-t border-[#E2D9C8] space-y-1">
           <Link
             href="/"
-            className="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-[#544942] hover:bg-[#FAF7F2] hover:text-[#570000] transition-colors"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-[#544942] hover:bg-[#FAF7F2] hover:text-[#710912] transition-colors"
           >
             <span>Website Publik FH</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -203,7 +139,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           <form action={logoutAction}>
             <button
               type="submit"
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer text-left"
             >
               <LogOut className="w-4 h-4" />
               <span>Keluar Sesi</span>
@@ -212,22 +148,20 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Topbar */}
-        <header className="bg-white border-b border-[#E2D9C8] px-6 py-3.5 flex items-center justify-between gap-4">
+        <header className="bg-white border-b border-[#E2D9C8] px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 border border-[#E2D9C8] text-[#0D0D0D]"
+              className="lg:hidden p-2 rounded-md border border-[#E2D9C8] text-[#0D0D0D]"
               aria-label="Buka navigasi"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div>
-              <span className="text-xs font-semibold text-[#73655D] block">
-                Sesi Terotentikasi
+              <span className="text-[11px] font-medium text-[#5C5854] block">
+                Sesi Terautentikasi
               </span>
               <span className="font-serif font-bold text-sm text-[#0D0D0D]">
                 {user.name}
@@ -236,27 +170,26 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 bg-[#570000]/10 border border-[#570000]/20 text-[#570000] text-[11px] font-bold uppercase tracking-wider">
-              {user.roleLabel} ({user.role})
+            <span className="px-2.5 py-1 rounded bg-[#FAF7F2] border border-[#E2D9C8] text-[#710912] text-[11px] font-semibold">
+              {user.roleLabel}
             </span>
 
             <form action={logoutAction} className="hidden sm:block">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-[#E2D9C8] hover:border-rose-300 hover:bg-rose-50 text-xs font-semibold text-[#0D0D0D] hover:text-rose-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2D9C8] hover:border-rose-300 hover:bg-rose-50 text-xs font-semibold text-[#0D0D0D] hover:text-rose-800 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Logout</span>
+                <span>Keluar</span>
               </button>
             </form>
           </div>
         </header>
 
-        <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-6 sm:p-8 max-w-5xl w-full mx-auto">
           {children}
         </main>
       </div>
     </div>
   );
 }
-

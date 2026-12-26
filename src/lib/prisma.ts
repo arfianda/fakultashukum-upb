@@ -9,7 +9,9 @@ if (
   existingPrisma &&
   (
     !("leadershipPeriod" in (existingPrisma as unknown as Record<string, unknown>)) ||
-    !("facultyProfile" in (existingPrisma as unknown as Record<string, unknown>))
+    !("facultyProfile" in (existingPrisma as unknown as Record<string, unknown>)) ||
+    !("documentSignRequest" in (existingPrisma as unknown as Record<string, unknown>)) ||
+    !("documentSignLog" in (existingPrisma as unknown as Record<string, unknown>))
   )
 ) {
   void existingPrisma.$disconnect();

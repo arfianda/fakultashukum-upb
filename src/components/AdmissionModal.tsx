@@ -141,7 +141,7 @@ export function AdmissionModal({
                   required
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  placeholder="Contoh: Lorem Ipsum, S.H."
+                  placeholder="Nama lengkap sesuai ijazah"
                   className="w-full px-3.5 py-2.5 text-xs border border-[#E2D9C8] focus:border-[#710912] bg-[#FAF7F2]"
                 />
               </div>

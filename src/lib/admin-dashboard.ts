@@ -9,7 +9,7 @@ export interface WeeklyPublicationDay {
 
 export interface ActionQueueItem {
   id: string;
-  kind: "klbh" | "draft_post" | "upcoming_event";
+  kind: "klbh" | "draft_post" | "upcoming_event" | "esign";
   title: string;
   subtitle: string;
   urgency: string;
@@ -29,6 +29,7 @@ export interface DashboardSummary {
     totalEvents: number;
     totalFaculty: number;
     klbhPendingCount: number;
+    esignBadgeCount: number;
   };
   latestPublishedPost: {
     id: number;
@@ -106,7 +107,11 @@ function getJakartaDayStartUtc(date: Date, offsetDays = 0): Date {
   return new Date(Date.UTC(y, m - 1, d + offsetDays, -7, 0, 0, 0));
 }
 
-export async function getAdminDashboardSummary(): Promise<DashboardSummary> {
+export async function getAdminDashboardSummary(options?: {
+  role?: string;
+  userId?: number;
+}): Promise<DashboardSummary> {
+  const userRole = options?.role || "";
   const now = new Date();
   const serverTodayIso = toJakartaDateIso(now);
   const { monthStart, monthEnd } = getJakartaMonthBounds(now);
@@ -128,6 +133,10 @@ export async function getAdminDashboardSummary(): Promise<DashboardSummary> {
     upcomingEventsCount,
     activeKlbhCases,
     klbhPendingCount,
+    submittedEsignDocs,
+    submittedEsignCount,
+    pendingSignEsignDocs,
+    pendingSignEsignCount,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.post.count(),
@@ -219,6 +228,41 @@ export async function getAdminDashboardSummary(): Promise<DashboardSummary> {
     prisma.klbhCase.count({
       where: { stage: { not: "SELESAI" } },
     }),
+    prisma.documentSignRequest.findMany({
+      where: { status: "SUBMITTED" },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        trackingCode: true,
+        title: true,
+        createdAt: true,
+        requester: {
+          select: { name: true },
+        },
+      },
+    }),
+    prisma.documentSignRequest.count({
+      where: { status: "SUBMITTED" },
+    }),
+    prisma.documentSignRequest.findMany({
+      where: { status: "PENDING_SIGNATURE" },
+      orderBy: { updatedAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        trackingCode: true,
+        documentNumber: true,
+        title: true,
+        updatedAt: true,
+        requester: {
+          select: { name: true },
+        },
+      },
+    }),
+    prisma.documentSignRequest.count({
+      where: { status: "PENDING_SIGNATURE" },
+    }),
   ]);
 
   // Build 7-day publication counts ending today (in Asia/Jakarta)
@@ -253,6 +297,52 @@ export async function getAdminDashboardSummary(): Promise<DashboardSummary> {
 
   // Build Dynamic Action Queue
   const queueCandidates: ActionQueueItem[] = [];
+
+  const showAdminEsignQueue =
+    !userRole || userRole === "ADMIN" || userRole === "SUPER_ADMIN";
+  const showSignerEsignQueue =
+    userRole === "DEKAN" || userRole === "WADEK" || userRole === "SUPER_ADMIN";
+
+  let esignQueueCount = 0;
+
+  if (showAdminEsignQueue) {
+    esignQueueCount += submittedEsignCount;
+    for (const doc of submittedEsignDocs) {
+      queueCandidates.push({
+        id: `esign-verify-${doc.id}`,
+        kind: "esign",
+        title: doc.title,
+        subtitle: `${doc.trackingCode} • Pemohon: ${doc.requester.name}`,
+        urgency: "E-Sign: Perlu Verifikasi Admin",
+        actionLabel: "Tinjau",
+        href: `/admin/esign?tab=verify&id=${doc.id}`,
+        sortTime: Number.MAX_SAFE_INTEGER - 20,
+      });
+    }
+  }
+
+  if (showSignerEsignQueue) {
+    esignQueueCount += pendingSignEsignCount;
+    for (const doc of pendingSignEsignDocs) {
+      queueCandidates.push({
+        id: `esign-sign-${doc.id}`,
+        kind: "esign",
+        title: doc.title,
+        subtitle: `${doc.documentNumber || doc.trackingCode} • Pemohon: ${doc.requester.name}`,
+        urgency: "E-Sign: Menunggu TTD Pimpinan",
+        actionLabel: "Tinjau",
+        href: `/admin/esign?tab=sign&id=${doc.id}`,
+        sortTime: Number.MAX_SAFE_INTEGER - 10,
+      });
+    }
+  }
+
+  const esignBadgeCount =
+    userRole === "ADMIN" || userRole === "SUPER_ADMIN"
+      ? submittedEsignCount
+      : userRole === "DEKAN" || userRole === "WADEK"
+      ? pendingSignEsignCount
+      : 0;
 
   for (const klbh of activeKlbhCases) {
     queueCandidates.push({
@@ -331,6 +421,7 @@ export async function getAdminDashboardSummary(): Promise<DashboardSummary> {
       totalEvents,
       totalFaculty,
       klbhPendingCount,
+      esignBadgeCount,
     },
     latestPublishedPost,
     weeklyPublications: {
@@ -339,7 +430,11 @@ export async function getAdminDashboardSummary(): Promise<DashboardSummary> {
     },
     actionQueue: {
       items: queueCandidates.slice(0, 5),
-      totalCount: klbhPendingCount + draftPostsCount + upcomingEventsCount,
+      totalCount:
+        esignQueueCount +
+        klbhPendingCount +
+        draftPostsCount +
+        upcomingEventsCount,
     },
   };
 }

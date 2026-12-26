@@ -129,6 +129,71 @@ async function main() {
     `[db:seed] Akun SUPER_ADMIN berhasil disinkronkan: ${superAdmin.email} (ID: ${superAdmin.id}, Role: ${superAdmin.role})`
   );
 
+  // Idempotent upsert untuk akun peran inti dashboard (Admin, Pimpinan, Dosen, Mahasiswa)
+  const coreRolePasswordHash = await bcrypt.hash("FhUpb@2026", 12);
+  const coreRoleAccounts = [
+    {
+      name: "Admin Fakultas FH UPB",
+      email: "admin@pelitabangsa.ac.id",
+      identifier: "ADM-FHUPB-000",
+      role: Role.ADMIN,
+    },
+    {
+      name: "Pimpinan / Dekan FH UPB",
+      email: "dekan@pelitabangsa.ac.id",
+      identifier: "PIM-FHUPB-001",
+      role: Role.DEKAN,
+    },
+    {
+      name: "Dosen FH UPB",
+      email: "dosen@pelitabangsa.ac.id",
+      identifier: "DSN-FHUPB-001",
+      role: Role.DOSEN,
+    },
+    {
+      name: "Mahasiswa FH UPB",
+      email: "mahasiswa@pelitabangsa.ac.id",
+      identifier: "MHS-FHUPB-001",
+      role: Role.MAHASISWA,
+    },
+  ];
+
+  for (const account of coreRoleAccounts) {
+    if (account.email === SEED_ADMIN_EMAIL) continue;
+
+    const syncedUser = await prisma.user.upsert({
+      where: { email: account.email },
+      update: {
+        name: account.name,
+        identifier: account.identifier,
+        passwordHash: coreRolePasswordHash,
+        role: account.role,
+        isActive: true,
+        mustChangePassword: false,
+        failedLoginCount: 0,
+        lockedUntil: null,
+      },
+      create: {
+        name: account.name,
+        email: account.email,
+        identifier: account.identifier,
+        passwordHash: coreRolePasswordHash,
+        role: account.role,
+        isActive: true,
+        mustChangePassword: false,
+      },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    console.info(
+      `[db:seed] Akun ${syncedUser.role} tersinkron: ${syncedUser.email} (ID: ${syncedUser.id})`
+    );
+  }
+
   // Idempotent seed untuk Periode & Struktural Kepemimpinan jika masih kosong
   const leadershipCount = await prisma.leadershipPeriod.count();
   if (leadershipCount === 0) {

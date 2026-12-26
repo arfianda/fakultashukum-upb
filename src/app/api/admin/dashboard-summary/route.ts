@@ -11,7 +11,10 @@ export async function GET() {
   }
 
   try {
-    const summary = await getAdminDashboardSummary();
+    const summary = await getAdminDashboardSummary({
+      role: authResult.user.role,
+      userId: authResult.user.id,
+    });
     return NextResponse.json({ success: true, data: summary });
   } catch (error) {
     console.error("Failed to load admin dashboard summary:", error);

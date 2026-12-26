@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
+import { Toaster } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { AdmissionModal } from "@/components/AdmissionModal";
@@ -29,7 +30,12 @@ export function RootShell({
   const { isOpen, openAdmission, closeAdmission } = useAdmission();
 
   if (isStandaloneRoute) {
-    return <SessionProvider session={session}>{children}</SessionProvider>;
+    return (
+      <SessionProvider session={session}>
+        {children}
+        <Toaster richColors position="bottom-right" closeButton />
+      </SessionProvider>
+    );
   }
 
   return (
@@ -50,6 +56,7 @@ export function RootShell({
       </main>
       <Footer />
       <AdmissionModal isOpen={isOpen} onClose={closeAdmission} />
+      <Toaster richColors position="bottom-right" closeButton />
     </SessionProvider>
   );
 }

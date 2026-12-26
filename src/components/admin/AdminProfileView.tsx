@@ -331,7 +331,7 @@ export function AdminProfileView({
   };
 
   const handleDeleteMilestone = async (ms: HistoryMilestoneDTO) => {
-    if (!window.confirm(`Hapus milestone "${ms.periodLabel} — ${ms.title}"?`)) {
+    if (!window.confirm(`Hapus milestone "${ms.periodLabel} - ${ms.title}"?`)) {
       return;
     }
     setBusyId(ms.id);

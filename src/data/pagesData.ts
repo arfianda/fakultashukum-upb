@@ -75,9 +75,9 @@ export const admissionSiblings: SidebarSiblingLink[] = [
 
 export const studentLifeSiblings: SidebarSiblingLink[] = [
   { label: "Ikhtisar Kehidupan Mahasiswa", href: "/kehidupan-mahasiswa" },
-  { label: "Organisasi Mahasiswa I (Lorem Ipsum)", href: "/kehidupan-mahasiswa/organisasi-1" },
-  { label: "Organisasi Mahasiswa II (Lorem Ipsum)", href: "/kehidupan-mahasiswa/organisasi-2" },
-  { label: "Organisasi Mahasiswa III (Lorem Ipsum)", href: "/kehidupan-mahasiswa/organisasi-3" },
+  { label: "Organisasi Mahasiswa I", href: "/kehidupan-mahasiswa/organisasi-1" },
+  { label: "Organisasi Mahasiswa II", href: "/kehidupan-mahasiswa/organisasi-2" },
+  { label: "Organisasi Mahasiswa III", href: "/kehidupan-mahasiswa/organisasi-3" },
   { label: "Prestasi & Kejuaraan Mahasiswa", href: "/kehidupan-mahasiswa/prestasi" },
   { label: "Advokasi & Aksi Sosial Keadilan", href: "/kehidupan-mahasiswa/advokasi" },
 ];
@@ -834,7 +834,7 @@ export const pagesData: Record<string, InfoPageData> = {
         ],
         items: [
           {
-            title: "Seleksi Mandiri PTS — Gelombang 7 (Cikarang & Bekasi)",
+            title: "Seleksi Mandiri PTS - Gelombang 7 (Cikarang & Bekasi)",
             subtitle: "14 Okt – 14 Des 2026 • Formulir Rp500.000",
             description: "Tersedia untuk sistem kuliah CIKARANG - Reguler Pagi, CIKARANG - Reguler Malam, CIKARANG - Reguler Akhir Pekan, dan BEKASI - Reguler Malam. Mulai kuliah: 14 Sep 2026.",
             badge: "Dibuka • Gelombang 7",
@@ -1203,19 +1203,19 @@ export const pagesData: Record<string, InfoPageData> = {
         ],
         items: [
           {
-            title: "Organisasi Mahasiswa I (Lorem Ipsum)",
+            title: "Organisasi Mahasiswa I",
             description: "Wadah kegiatan kemahasiswaan dan pengembangan kepemimpinan mahasiswa (Placeholder).",
             badge: "Kemahasiswaan",
             link: { label: "Selengkapnya", href: "/kehidupan-mahasiswa/organisasi-1" },
           },
           {
-            title: "Organisasi Mahasiswa II (Lorem Ipsum)",
+            title: "Organisasi Mahasiswa II",
             description: "Wadah penalaran, kemahiran hukum, dan pengkajian isu-isu keadilan sosial (Placeholder).",
             badge: "Kemahasiswaan",
             link: { label: "Selengkapnya", href: "/kehidupan-mahasiswa/organisasi-2" },
           },
           {
-            title: "Organisasi Mahasiswa III (Lorem Ipsum)",
+            title: "Organisasi Mahasiswa III",
             description: "Wadah aspirasi mahasiswa, jejaring komunitas, dan pengabdian sosial masyarakat (Placeholder).",
             badge: "Kemahasiswaan",
             link: { label: "Selengkapnya", href: "/kehidupan-mahasiswa/organisasi-3" },
@@ -1239,7 +1239,7 @@ export const pagesData: Record<string, InfoPageData> = {
 
   "kehidupan-mahasiswa-organisasi-1": {
     slug: "kehidupan-mahasiswa/organisasi-1",
-    title: "Organisasi Mahasiswa I (Lorem Ipsum)",
+    title: "Organisasi Mahasiswa I",
     kicker: "ORGANISASI KEMAHASISWAAN",
     description:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.",
@@ -1270,7 +1270,7 @@ export const pagesData: Record<string, InfoPageData> = {
 
   "kehidupan-mahasiswa-organisasi-2": {
     slug: "kehidupan-mahasiswa/organisasi-2",
-    title: "Organisasi Mahasiswa II (Lorem Ipsum)",
+    title: "Organisasi Mahasiswa II",
     kicker: "ORGANISASI KEMAHASISWAAN",
     description:
       "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
@@ -1301,7 +1301,7 @@ export const pagesData: Record<string, InfoPageData> = {
 
   "kehidupan-mahasiswa-organisasi-3": {
     slug: "kehidupan-mahasiswa/organisasi-3",
-    title: "Organisasi Mahasiswa III (Lorem Ipsum)",
+    title: "Organisasi Mahasiswa III",
     kicker: "ORGANISASI KEMAHASISWAAN",
     description:
       "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat.",
@@ -1332,7 +1332,7 @@ export const pagesData: Record<string, InfoPageData> = {
 
   "kehidupan-mahasiswa-bem": {
     slug: "kehidupan-mahasiswa/bem",
-    title: "Organisasi Mahasiswa I (Lorem Ipsum)",
+    title: "Organisasi Mahasiswa I",
     kicker: "ORGANISASI KEMAHASISWAAN",
     description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
     breadcrumbs: [
@@ -1359,7 +1359,7 @@ export const pagesData: Record<string, InfoPageData> = {
 
   "kehidupan-mahasiswa-dpm": {
     slug: "kehidupan-mahasiswa/dpm",
-    title: "Organisasi Mahasiswa II (Lorem Ipsum)",
+    title: "Organisasi Mahasiswa II",
     kicker: "ORGANISASI KEMAHASISWAAN",
     description: "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
     breadcrumbs: [
@@ -1386,7 +1386,7 @@ export const pagesData: Record<string, InfoPageData> = {
 
   "kehidupan-mahasiswa-moot-court": {
     slug: "kehidupan-mahasiswa/moot-court",
-    title: "Organisasi Mahasiswa III (Lorem Ipsum)",
+    title: "Organisasi Mahasiswa III",
     kicker: "ORGANISASI KEMAHASISWAAN",
     description: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.",
     breadcrumbs: [
@@ -1791,7 +1791,7 @@ export const pagesData: Record<string, InfoPageData> = {
           "Fondasi keilmuan yuridis yang ketat dan pelatihan simulasi sidang di FH UPB memberi saya keunggulan kompetitif dalam menangani transaksi merger korporasi lintas yurisdiksi. Dosen-dosen di UPB tidak hanya mengajarkan hukum sebagai teori, melainkan melatih nalar kritis yang dibutuhkan di panggung profesional internasional.",
         ],
         callout: {
-          title: "Lorem Ipsum, S.H., LL.M.",
+          title: "Profil Alumni (Segera Diperbarui)",
           text: "Senior Corporate Associate di Top-Tier Law Firm, Alumnus FH UPB",
         },
       },

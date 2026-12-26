@@ -44,6 +44,7 @@ interface AuditLogClientProps {
   };
   logs: SerializedAuditLog[];
   actionOptions: string[];
+  esignCount?: number;
   filters: {
     q: string;
     action: string;
@@ -58,6 +59,7 @@ export function AuditLogClient({
   currentUser,
   logs,
   actionOptions,
+  esignCount = 0,
   filters,
 }: AuditLogClientProps) {
   const router = useRouter();
@@ -112,7 +114,7 @@ export function AuditLogClient({
       return "bg-amber-50 text-amber-900 border-amber-200";
     }
     if (action.includes("ROLE") || action.includes("STATUS")) {
-      return "bg-purple-50 text-purple-900 border-purple-200";
+      return "bg-[#FAF7F2] text-[#710912] border-[#C28D39]";
     }
     return "bg-[#FAF7F2] text-[#710912] border-[#E2D9C8]";
   };
@@ -123,23 +125,21 @@ export function AuditLogClient({
         mobileOpen={mobileSidebarOpen}
         setMobileOpen={setMobileSidebarOpen}
         userRole={currentUser.role}
+        esignCount={esignCount}
       />
 
-      <div className="lg:pl-72 flex flex-col min-h-screen">
+      <div className="lg:pl-64 flex flex-col min-h-screen">
         <AdminHeader
-          onOpenSearch={() => {}}
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
           currentUser={currentUser}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {/* Header */}
-          <div className="bg-white rounded-3xl border border-[#E2D9C8] p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="bg-white rounded-lg border border-[#E2D9C8] p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#710912] text-white text-[11px] font-bold uppercase tracking-wider mb-2">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Khusus SUPER_ADMIN
-              </div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#710912] block mb-1">
+                Khusus SuperAdmin
+              </span>
               <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0D0D0D]">
                 Log Audit Keamanan &amp; Aktivitas
               </h1>
@@ -321,7 +321,7 @@ export function AuditLogClient({
                         </td>
 
                         <td className="py-3.5 px-4 font-mono text-[11px] text-[#544942]">
-                          {log.ip || "—"}
+                          {log.ip || "-"}
                         </td>
 
                         <td className="py-3.5 px-4 max-w-md">

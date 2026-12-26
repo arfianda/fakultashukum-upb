@@ -26,7 +26,7 @@ export default function PenerimaanLandingPage() {
         ],
         items: [
           {
-            title: "Seleksi Mandiri PTS — Reguler Pagi (Cikarang)",
+            title: "Seleksi Mandiri PTS - Reguler Pagi (Cikarang)",
             subtitle: "Formulir Rp500.000 • Gelombang 7",
             description:
               "Pendaftaran 14 Okt – 14 Des 2026 | Mulai kuliah 14 Sep 2026 | Jenjang D3, S1 | Sistem Kuliah: CIKARANG - Reguler Pagi.",
@@ -34,7 +34,7 @@ export default function PenerimaanLandingPage() {
             link: { label: "Detail Reguler Pagi", href: "/penerimaan/reguler-pagi" },
           },
           {
-            title: "Seleksi Mandiri PTS — Reguler Malam (Cikarang)",
+            title: "Seleksi Mandiri PTS - Reguler Malam (Cikarang)",
             subtitle: "Formulir Rp500.000 • Gelombang 7",
             description:
               "Pendaftaran 14 Okt – 14 Des 2026 | Mulai kuliah 14 Sep 2026 | Jenjang D3, S1 | Sistem Kuliah: CIKARANG - Reguler Malam.",
@@ -42,7 +42,7 @@ export default function PenerimaanLandingPage() {
             link: { label: "Detail Reguler Malam", href: "/penerimaan/reguler-malam" },
           },
           {
-            title: "Seleksi Mandiri PTS — Reguler Akhir Pekan (Cikarang)",
+            title: "Seleksi Mandiri PTS - Reguler Akhir Pekan (Cikarang)",
             subtitle: "Formulir Rp500.000 • Gelombang 7",
             description:
               "Pendaftaran 14 Okt – 14 Des 2026 | Mulai kuliah 14 Sep 2026 | Jenjang D3, S1 | Sistem Kuliah: CIKARANG - Reguler Akhir Pekan.",
@@ -50,7 +50,7 @@ export default function PenerimaanLandingPage() {
             link: { label: "Detail Reguler Akhir Pekan", href: "/penerimaan/reguler-weekend" },
           },
           {
-            title: "Seleksi Mandiri PTS — Reguler Malam (Bekasi)",
+            title: "Seleksi Mandiri PTS - Reguler Malam (Bekasi)",
             subtitle: "Formulir Rp500.000 • Gelombang 7",
             description:
               "Pendaftaran 14 Okt – 14 Des 2026 | Mulai kuliah 14 Sep 2026 | Jenjang S1 | Sistem Kuliah: BEKASI - Reguler Malam.",

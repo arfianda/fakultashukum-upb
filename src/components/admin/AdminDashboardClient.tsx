@@ -37,8 +37,7 @@ import {
   Users,
   FileText,
   CalendarDays,
-  ShieldCheck,
-  ArrowUpRight,
+  FileSignature,
 } from "lucide-react";
 
 import type { DashboardSummary } from "@/lib/admin-dashboard";
@@ -352,12 +351,29 @@ export function AdminDashboardClient({
   const totalBerita = posts.length;
   const totalAgenda = events.length;
   const activeKlbhCount = klbhCases.filter((c) => c.stage !== "SELESAI").length;
+  // Admin group manages & approves; standard users (Dosen & Mahasiswa) only view schedule & use E-Sign.
+  const isAdminGroup = ["SUPER_ADMIN", "ADMIN", "DEKAN", "WADEK"].includes(
+    currentUser.role
+  );
+  const isReadOnlyAgenda = !isAdminGroup;
+
+  const handleSafeSetActiveView = (view: AdminViewType) => {
+    if (
+      !isAdminGroup &&
+      view !== "overview" &&
+      view !== "agenda" &&
+      view !== "esign"
+    ) {
+      return;
+    }
+    setActiveView(view);
+  };
 
   return (
-    <div className="min-h-screen bg-[#F4F2EE] text-[#0D0D0D] font-sans antialiased selection:bg-[#710912] selection:text-white">
+    <div className="min-h-screen bg-[#F6F5F2] text-[#0D0D0D] font-sans antialiased selection:bg-[#710912] selection:text-white">
       <AdminSidebar
         activeView={activeView}
-        setActiveView={setActiveView}
+        setActiveView={handleSafeSetActiveView}
         mobileOpen={mobileSidebarOpen}
         setMobileOpen={setMobileSidebarOpen}
         postCount={totalBerita}
@@ -367,43 +383,41 @@ export function AdminDashboardClient({
         studyCenterCount={studyCenters.length}
         leadershipCount={leadershipPeriods.length}
         klbhCount={activeKlbhCount}
+        esignCount={summary.kpi.esignBadgeCount}
         userRole={currentUser.role}
       />
 
-      <div className="lg:pl-72 flex flex-col min-h-screen transition-all">
+      <div className="lg:pl-64 flex flex-col min-h-screen">
         <AdminHeader
           onOpenSearch={() => setIsSearchModalOpen(true)}
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
-          onNavigateToView={(view) => setActiveView(view)}
+          onNavigateToView={(view) => handleSafeSetActiveView(view)}
           actionQueue={summary.actionQueue}
           currentUser={currentUser}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {/* Ringkasan Sederhana (Jumlah User, Berita, Agenda) */}
-          {activeView === "overview" && (
+          {activeView === "overview" && isAdminGroup && (
             <section
               aria-label="Ringkasan Sistem"
               className="grid grid-cols-1 sm:grid-cols-3 gap-4"
             >
               <Link
                 href="/admin/users"
-                className="group relative overflow-hidden bg-white rounded-2xl border border-[#E2D9C8] hover:border-[#710912]/45 p-5 flex items-center justify-between shadow-xs hover:shadow-[0_12px_28px_rgba(113,9,18,0.08)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                className="group bg-white rounded-lg border border-[#E2D9C8] hover:border-[#710912] p-5 flex items-center justify-between transition-colors"
               >
-                <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#710912] via-[#C28D39] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#73655D] group-hover:text-[#710912] transition-colors block mb-1">
-                    Jumlah Pengguna (User)
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5854] block mb-1">
+                    Pengguna Terdaftar
                   </span>
                   <span className="font-serif text-3xl font-bold text-[#0D0D0D]">
                     {stats.userCount}
                   </span>
-                  <span className="text-[11px] text-[#544942] group-hover:text-[#710912] font-medium flex items-center gap-1 mt-1 transition-colors">
-                    <span>Akun terdaftar &bull; Kelola</span>
-                    <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <span className="text-xs text-[#710912] font-medium block mt-1">
+                    Kelola akun
                   </span>
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-[#710912]/10 group-hover:bg-[#710912] border border-[#710912]/20 group-hover:border-[#710912] flex items-center justify-center text-[#710912] group-hover:text-[#EFE5D2] group-hover:scale-105 transition-all duration-200 shadow-2xs">
+                <div className="w-10 h-10 rounded-md bg-[#FAF7F2] border border-[#E2D9C8] flex items-center justify-center text-[#710912] shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
               </Link>
@@ -411,22 +425,20 @@ export function AdminDashboardClient({
               <button
                 type="button"
                 onClick={() => setActiveView("articles")}
-                className="group relative overflow-hidden bg-white rounded-2xl border border-[#E2D9C8] hover:border-[#710912]/45 p-5 flex items-center justify-between shadow-xs hover:shadow-[0_12px_28px_rgba(113,9,18,0.08)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer text-left"
+                className="group bg-white rounded-lg border border-[#E2D9C8] hover:border-[#710912] p-5 flex items-center justify-between transition-colors cursor-pointer text-left"
               >
-                <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#710912] via-[#C28D39] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#73655D] group-hover:text-[#710912] transition-colors block mb-1">
-                    Jumlah Berita &amp; Artikel
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5854] block mb-1">
+                    Berita &amp; Artikel
                   </span>
                   <span className="font-serif text-3xl font-bold text-[#0D0D0D]">
                     {totalBerita}
                   </span>
-                  <span className="text-[11px] text-[#544942] group-hover:text-[#710912] font-medium flex items-center gap-1 mt-1 transition-colors">
-                    <span>Warta &amp; publikasi &bull; Buka</span>
-                    <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <span className="text-xs text-[#710912] font-medium block mt-1">
+                    Kelola naskah
                   </span>
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-[#710912]/10 group-hover:bg-[#710912] border border-[#710912]/20 group-hover:border-[#710912] flex items-center justify-center text-[#710912] group-hover:text-[#EFE5D2] group-hover:scale-105 transition-all duration-200 shadow-2xs">
+                <div className="w-10 h-10 rounded-md bg-[#FAF7F2] border border-[#E2D9C8] flex items-center justify-center text-[#710912] shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
               </button>
@@ -434,53 +446,37 @@ export function AdminDashboardClient({
               <button
                 type="button"
                 onClick={() => setActiveView("agenda")}
-                className="group relative overflow-hidden bg-white rounded-2xl border border-[#E2D9C8] hover:border-[#710912]/45 p-5 flex items-center justify-between shadow-xs hover:shadow-[0_12px_28px_rgba(113,9,18,0.08)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer text-left"
+                className="group bg-white rounded-lg border border-[#E2D9C8] hover:border-[#710912] p-5 flex items-center justify-between transition-colors cursor-pointer text-left"
               >
-                <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#710912] via-[#C28D39] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#73655D] group-hover:text-[#710912] transition-colors block mb-1">
-                    Jumlah Agenda Akademik
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5854] block mb-1">
+                    Agenda &amp; Jadwal Lab
                   </span>
                   <span className="font-serif text-3xl font-bold text-[#0D0D0D]">
                     {totalAgenda}
                   </span>
-                  <span className="text-[11px] text-[#544942] group-hover:text-[#710912] font-medium flex items-center gap-1 mt-1 transition-colors">
-                    <span>Seminar &amp; jadwal &bull; Buka</span>
-                    <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <span className="text-xs text-[#710912] font-medium block mt-1">
+                    Buka jadwal
                   </span>
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-[#710912]/10 group-hover:bg-[#710912] border border-[#710912]/20 group-hover:border-[#710912] flex items-center justify-center text-[#710912] group-hover:text-[#EFE5D2] group-hover:scale-105 transition-all duration-200 shadow-2xs">
+                <div className="w-10 h-10 rounded-md bg-[#FAF7F2] border border-[#E2D9C8] flex items-center justify-center text-[#710912] shrink-0">
                   <CalendarDays className="w-5 h-5" />
                 </div>
               </button>
             </section>
           )}
 
-          {/* Role indicator bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#E2D9C8] text-xs">
-            <div className="flex items-center gap-2 text-[#544942]">
-              <ShieldCheck className="w-4 h-4 text-[#710912]" />
-              <span>
-                Masuk sebagai <strong>{currentUser.name}</strong> (
-                {currentUser.email})
-              </span>
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#710912] text-white text-[10px] font-bold uppercase tracking-wider">
-              {currentUser.roleLabel} &bull; {currentUser.role}
-            </span>
-          </div>
-
           {activeView === "overview" && (
             <AdminOverviewView
               events={events}
               summary={summary}
               onOpenCreateModal={(tab = "post") => openCreateModal(tab)}
-              onNavigateToTab={(tab) => setActiveView(tab)}
+              onNavigateToTab={(tab) => handleSafeSetActiveView(tab)}
               currentUser={currentUser}
             />
           )}
 
-          {activeView === "articles" && (
+          {activeView === "articles" && isAdminGroup && (
             <AdminArticlesView
               posts={posts}
               publishedThisWeek={summary.weeklyPublications.totalLast7Days}
@@ -502,10 +498,68 @@ export function AdminDashboardClient({
               }}
               onToggleStatus={handleToggleEventStatus}
               onOpenCreateModal={() => openCreateModal("event")}
+              readOnly={isReadOnlyAgenda}
             />
           )}
 
-          {activeView === "faculty" && (
+          {activeView === "esign" && (
+            <section className="bg-white rounded-lg border border-[#E2D9C8] p-6 sm:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E2D9C8]">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-md bg-[#FAF7F2] border border-[#E2D9C8] flex items-center justify-center text-[#710912] shrink-0">
+                    <FileSignature className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#710912] block mb-1">
+                      Layanan E-Sign
+                    </span>
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#0D0D0D]">
+                      Tanda Tangan Elektronik FH UPB
+                    </h2>
+                    <p className="text-xs text-[#544942] mt-1">
+                      Pengajuan tanda tangan elektronik (unggah PDF atau buat dari templat surat), verifikasi nomor surat Admin, hingga pengesahan Dekan atau Kaprodi dengan QR dan hash SHA-256.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/admin/esign"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-[#710912] hover:bg-[#48060B] text-white text-xs font-semibold transition-colors shrink-0"
+                >
+                  <FileSignature className="w-4 h-4" />
+                  <span>Buka Layanan E-Sign</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div className="p-4 rounded-md bg-[#FAF7F2] border border-[#E2D9C8]">
+                  <span className="font-bold text-[#710912] block mb-1">
+                    1. Pengajuan Hybrid
+                  </span>
+                  <p className="text-[#544942] leading-relaxed">
+                    Pemohon mengunggah PDF mandiri atau mengisi formulir templat surat fakultas.
+                  </p>
+                </div>
+                <div className="p-4 rounded-md bg-[#FAF7F2] border border-[#E2D9C8]">
+                  <span className="font-bold text-[#710912] block mb-1">
+                    2. Verifikasi &amp; Penomoran
+                  </span>
+                  <p className="text-[#544942] leading-relaxed">
+                    Admin memverifikasi kelengkapan berkas, menerbitkan nomor surat resmi, atau memberi catatan revisi.
+                  </p>
+                </div>
+                <div className="p-4 rounded-md bg-[#FAF7F2] border border-[#E2D9C8]">
+                  <span className="font-bold text-[#710912] block mb-1">
+                    3. Pengesahan Pimpinan
+                  </span>
+                  <p className="text-[#544942] leading-relaxed">
+                    Dekan atau Kaprodi menandatangani dokumen secara elektronik lengkap dengan QR verifikasi dan hash SHA-256.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {activeView === "faculty" && isAdminGroup && (
             <AdminFacultyView
               faculty={faculty}
               onToggleFacultyStatus={handleToggleFaculty}
@@ -520,7 +574,7 @@ export function AdminDashboardClient({
             />
           )}
 
-          {activeView === "facilities" && (
+          {activeView === "facilities" && isAdminGroup && (
             <AdminFacilitiesView
               facilities={facilities}
               setFacilities={setFacilities}
@@ -528,7 +582,7 @@ export function AdminDashboardClient({
             />
           )}
 
-          {activeView === "studyCenters" && (
+          {activeView === "studyCenters" && isAdminGroup && (
             <AdminStudyCentersView
               studyCenters={studyCenters}
               setStudyCenters={setStudyCenters}
@@ -536,7 +590,7 @@ export function AdminDashboardClient({
             />
           )}
 
-          {activeView === "leadership" && (
+          {activeView === "leadership" && isAdminGroup && (
             <AdminLeadershipView
               periods={leadershipPeriods}
               setPeriods={setLeadershipPeriods}
@@ -545,7 +599,7 @@ export function AdminDashboardClient({
             />
           )}
 
-          {activeView === "profile" && (
+          {activeView === "profile" && isAdminGroup && (
             <AdminProfileView
               aboutData={aboutData}
               setAboutData={setAboutData}
@@ -553,7 +607,7 @@ export function AdminDashboardClient({
             />
           )}
 
-          {activeView === "klbh" && (
+          {activeView === "klbh" && isAdminGroup && (
             <AdminKlbhView
               cases={klbhCases}
               onCaseCreated={handleKlbhCreated}
@@ -570,13 +624,15 @@ export function AdminDashboardClient({
       </div>
 
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 animate-dropdown">
-          <div className="bg-[#0D0D0D] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-white/10 text-xs">
+        <div className="fixed bottom-6 right-6 z-50" role="status">
+          <div className="bg-[#0D0D0D] text-white px-4 py-3 rounded-md shadow-lg flex items-center gap-3 border border-white/10 text-xs">
             <CheckCircle className="w-4 h-4 text-[#C28D39] shrink-0" />
             <span className="font-medium">{toastMessage}</span>
             <button
+              type="button"
               onClick={() => setToastMessage(null)}
-              className="p-1 hover:bg-white/10 rounded-full text-white/60 hover:text-white transition-colors"
+              aria-label="Tutup notifikasi"
+              className="p-1 hover:bg-white/10 rounded text-white/70 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -618,7 +674,8 @@ export function AdminDashboardClient({
         posts={posts}
         events={events}
         faculty={faculty}
-        onNavigateToView={(view) => setActiveView(view)}
+        onNavigateToView={(view) => handleSafeSetActiveView(view)}
+        userRole={currentUser.role}
       />
     </div>
   );

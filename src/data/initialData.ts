@@ -138,7 +138,7 @@ export const initialEvents: EventItem[] = [
   },
   {
     id: 2,
-    title: "Legal Discussion: Refleksi Hari Buruh — Meninjau Keadilan dan Perlindungan Hukum bagi Pekerja",
+    title: "Legal Discussion: Refleksi Hari Buruh - Meninjau Keadilan dan Perlindungan Hukum bagi Pekerja",
     slug: "legal-discussion-refleksi-hari-buruh-perlindungan-pekerja",
     description: "Diskusi hukum Himakum FH UPB membedah keadilan dan perlindungan hukum bagi pekerja di Indonesia.",
     eventDate: "25 Oktober 2026",

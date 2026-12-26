@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { Play, X, Quote } from "lucide-react";
 
@@ -14,25 +14,34 @@ export function UpbStudentSpotlight() {
     image: string;
   } | null>(null);
 
+  useEffect(() => {
+    if (!activeStory) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveStory(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeStory]);
+
   const stories = [
     {
-      id: "rian",
-      name: "Lorem Ipsum",
-      classYear: "S.H. '25",
-      role: "Mahasiswa Berprestasi (Lorem Ipsum)",
-      title: "Pandangan Mahasiswa: Kemahiran Litigasi Nyata di Ruang Sidang Semu",
+      id: "litigasi",
+      name: "Tim Peradilan Semu FH UPB",
+      classYear: "Program S1",
+      role: "Praktik Litigasi & Moot Court",
+      title: "Praktik Kemahiran Litigasi di Ruang Sidang Semu",
       quote:
-        "Di Fakultas Hukum UPB, kami tidak sekadar menghafal pasal-pasal undang-undang, melainkan dilatih langsung bersidang, menyusun memori kasasi, dan berdebat secara yuridis di hadapan praktisi dan hakim senior. Pengalaman ini memberi rasa percaya diri luar biasa sebelum terjun ke dunia peradilan nyata.",
+        "Mahasiswa berlatih langsung bersidang, menyusun dokumen perkara, dan menyampaikan argumentasi yuridis di laboratorium peradilan semu sebelum terjun ke praktik hukum.",
       image: "/images/student-view-1.jpg",
     },
     {
-      id: "sarah",
-      name: "Dolor Sit Amet",
-      classYear: "S.H. '26",
-      role: "Mahasiswa Kelas Karyawan & Legal Officer",
-      title: "Pandangan Mahasiswa: Fleksibilitas Pendidikan Hukum Tanpa Mengorbankan Karir",
+      id: "karyawan",
+      name: "Mahasiswa Kelas Karyawan",
+      classYear: "Program S1",
+      role: "Reguler Malam & Akhir Pekan",
+      title: "Fleksibilitas Pendidikan Hukum bagi Pekerja Profesional",
       quote:
-        "Sebagai staf legal di kawasan industri Cikarang, program kelas karyawan FH UPB memberi ruang belajar yang sangat fleksibel dengan mutu akademik yang setara penuh. Diskusi kasus riil di kelas seringkali langsung bisa saya terapkan untuk mitigasi risiko kontrak di kantor.",
+        "Program kelas karyawan FH UPB dirancang dengan jadwal malam dan akhir pekan bagi pekerja di kawasan industri Cikarang-Bekasi yang menempuh gelar Sarjana Hukum.",
       image: "/images/student-view-2.jpg",
     },
   ];
@@ -92,7 +101,10 @@ export function UpbStudentSpotlight() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveStory(null);
+          }}
         >
           <div className="bg-white max-w-xl w-full border border-[#E2D9C8] shadow-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
             <button

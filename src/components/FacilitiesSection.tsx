@@ -22,10 +22,10 @@ export function FacilitiesSection() {
   ];
 
   const studentOrgs = [
-    { name: "Organisasi Mahasiswa I (Lorem Ipsum)", role: "Wadah kegiatan & pengembangan kepemimpinan mahasiswa (Placeholder)" },
-    { name: "Organisasi Mahasiswa II (Lorem Ipsum)", role: "Wadah penalaran & kajian hukum mahasiswa (Placeholder)" },
-    { name: "Organisasi Mahasiswa III (Lorem Ipsum)", role: "Wadah advokasi aspirasi & pengabdian sosial (Placeholder)" },
-    { name: "Komunitas Mahasiswa (Lorem Ipsum)", role: "Forum riset & kompetisi kemahasiswaan (Placeholder)" },
+    { name: "Organisasi Mahasiswa I", role: "Wadah kegiatan dan kepemimpinan mahasiswa (detail segera diperbarui)." },
+    { name: "Organisasi Mahasiswa II", role: "Wadah penalaran dan kajian hukum mahasiswa (detail segera diperbarui)." },
+    { name: "Organisasi Mahasiswa III", role: "Wadah advokasi aspirasi dan pengabdian sosial (detail segera diperbarui)." },
+    { name: "Komunitas Mahasiswa", role: "Forum riset dan kompetisi kemahasiswaan (detail segera diperbarui)." },
   ];
 
   return (

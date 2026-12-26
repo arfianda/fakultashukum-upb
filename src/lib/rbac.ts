@@ -110,7 +110,6 @@ export function hasPermission(role: RoleType, permission: Permission): boolean {
 }
 
 export function getRoleHomePath(role: RoleType): string {
-  // Sementara: semua role diarahkan ke dashboard Lintas Hukum sebelum pemisahan role
   void role;
   return "/admin";
 }

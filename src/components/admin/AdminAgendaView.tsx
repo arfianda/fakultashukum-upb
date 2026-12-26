@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Calendar,
   ChevronLeft,
@@ -23,6 +23,7 @@ interface AdminAgendaViewProps {
   onEditEvent: (event: EventItem) => void;
   onToggleStatus: (event: EventItem) => void;
   onOpenCreateModal: () => void;
+  readOnly?: boolean;
 }
 
 const MONTHS_ID = [
@@ -93,6 +94,7 @@ export function AdminAgendaView({
   onEditEvent,
   onToggleStatus,
   onOpenCreateModal,
+  readOnly = false,
 }: AdminAgendaViewProps) {
   const [todayYear, todayMonth] = serverTodayIso.split("-").map(Number);
   const [viewYear, setViewYear] = useState(todayYear || 2026);
@@ -103,6 +105,15 @@ export function AdminAgendaView({
     "ALL"
   );
   const [activePopupEvent, setActivePopupEvent] = useState<EventItem | null>(null);
+
+  useEffect(() => {
+    if (!activePopupEvent) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActivePopupEvent(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activePopupEvent]);
 
   const isCurrentRealMonth =
     viewYear === todayYear && viewMonth === (todayMonth || 1) - 1;
@@ -149,15 +160,13 @@ export function AdminAgendaView({
 
   return (
     <div className="space-y-6">
-      {/* Top Controls Bar */}
-      <div className="bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_2px_16px_rgba(28,27,27,0.03)] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Month Navigator */}
-        <div className="flex items-center gap-3">
+      <div className="bg-white rounded-lg border border-[#E2D9C8] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => handleShiftMonth(-1)}
-            className="w-8 h-8 rounded-full hover:bg-[#FAF7F2] flex items-center justify-center text-[#73655D] hover:text-[#710912] transition-colors cursor-pointer"
-            title="Bulan sebelumnya"
+            aria-label="Bulan sebelumnya"
+            className="w-9 h-9 rounded-md hover:bg-[#FAF7F2] flex items-center justify-center text-[#5C5854] hover:text-[#710912] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -167,8 +176,8 @@ export function AdminAgendaView({
           <button
             type="button"
             onClick={() => handleShiftMonth(1)}
-            className="w-8 h-8 rounded-full hover:bg-[#FAF7F2] flex items-center justify-center text-[#73655D] hover:text-[#710912] transition-colors cursor-pointer"
-            title="Bulan berikutnya"
+            aria-label="Bulan berikutnya"
+            className="w-9 h-9 rounded-md hover:bg-[#FAF7F2] flex items-center justify-center text-[#5C5854] hover:text-[#710912] transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -176,36 +185,35 @@ export function AdminAgendaView({
             <button
               type="button"
               onClick={handleJumpToday}
-              className="px-3 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#EFE5D2] border border-[#E2D9C8] text-[11px] font-semibold text-[#710912] transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-[#FAF7F2] hover:bg-[#EFE5D2] border border-[#E2D9C8] text-xs font-semibold text-[#710912] transition-colors cursor-pointer"
             >
               Bulan Ini
             </button>
           )}
         </div>
 
-        {/* Search, Filter & New Event Button */}
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#9C8F85]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#73655D]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari agenda, lokasi..."
-              className="pl-8 pr-3 py-1.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-full text-xs text-[#0D0D0D] focus:border-[#710912] focus:bg-white focus:outline-none w-44 sm:w-52"
+              className="pl-8 pr-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-md text-xs text-[#0D0D0D] focus:border-[#710912] focus:bg-white w-44 sm:w-52"
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-[#FAF7F2] rounded-full border border-[#E2D9C8]">
+          <div className="flex items-center gap-1 p-1 bg-[#FAF7F2] rounded-md border border-[#E2D9C8]">
             {(["ALL", "PUBLISHED", "DRAFT"] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                   statusFilter === st
-                    ? "bg-white text-[#0D0D0D] shadow-xs"
-                    : "text-[#73655D] hover:text-[#0D0D0D]"
+                    ? "bg-white text-[#0D0D0D] border border-[#E2D9C8]"
+                    : "text-[#5C5854] hover:text-[#0D0D0D]"
                 }`}
               >
                 {st === "ALL" ? "Semua" : st === "PUBLISHED" ? "Terbit" : "Draf"}
@@ -213,36 +221,38 @@ export function AdminAgendaView({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>+ Jadwalkan Agenda</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Calendar Grid Container */}
-      <div className="relative bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_2px_16px_rgba(28,27,27,0.03)] p-4 sm:p-6 overflow-hidden">
-        {/* Subtle Empty Month Banner */}
-        {eventsInViewMonth.length === 0 && (
-          <div className="mb-4 px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-[#544942]">
-              <Calendar className="w-4 h-4 text-[#710912] shrink-0" />
-              <span>
-                Belum ada jadwal agenda pada bulan{" "}
-                <strong className="text-[#0D0D0D]">{monthLabel}</strong>.
-              </span>
-            </div>
+          {!readOnly && (
             <button
               type="button"
               onClick={onOpenCreateModal}
-              className="text-xs font-semibold text-[#710912] hover:underline self-start sm:self-auto cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#710912] hover:bg-[#570000] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              + Tambah Agenda
+              <Plus className="w-3.5 h-3.5" />
+              <span>Jadwalkan Agenda</span>
             </button>
+          )}
+        </div>
+      </div>
+
+      <div className="relative bg-white rounded-lg border border-[#E2D9C8] p-4 sm:p-6 overflow-hidden">
+        {eventsInViewMonth.length === 0 && (
+          <div className="mb-4 px-4 py-2.5 rounded-md bg-[#FAF7F2] border border-[#E2D9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-[#544942]">
+              <Calendar className="w-4 h-4 text-[#710912] shrink-0" />
+              <span>
+                Belum ada jadwal pada bulan{" "}
+                <strong className="text-[#0D0D0D]">{monthLabel}</strong>.
+              </span>
+            </div>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={onOpenCreateModal}
+                className="text-xs font-semibold text-[#710912] hover:underline self-start sm:self-auto cursor-pointer"
+              >
+                Tambah Agenda
+              </button>
+            )}
           </div>
         )}
 
@@ -325,10 +335,16 @@ export function AdminAgendaView({
           })}
         </div>
 
-        {/* Real Event Detail Modal/Popover */}
         {activePopupEvent && (
-          <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px]">
-            <div className="max-w-md w-full bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_16px_40px_rgba(28,27,27,0.18)] p-5 animate-dropdown">
+          <div
+            className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/40"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActivePopupEvent(null);
+            }}
+          >
+            <div className="max-w-md w-full bg-white rounded-lg border border-[#E2D9C8] shadow-[0_16px_40px_rgba(26,26,26,0.16)] p-5">
               <div className="flex items-start justify-between mb-3 pb-3 border-b border-[#FAF7F2] gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -383,32 +399,34 @@ export function AdminAgendaView({
                 )}
               </div>
 
-              <div className="flex items-center gap-2 pt-2 border-t border-[#FAF7F2]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = activePopupEvent;
-                    setActivePopupEvent(null);
-                    onEditEvent(target);
-                  }}
-                  className="flex-1 py-2.5 bg-[#0D0D0D] hover:bg-[#710912] text-white text-xs font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span>Edit Agenda</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const targetId = activePopupEvent.id;
-                    setActivePopupEvent(null);
-                    onDeleteEvent(targetId);
-                  }}
-                  className="px-4 py-2.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Hapus</span>
-                </button>
-              </div>
+              {!readOnly && (
+                <div className="flex items-center gap-2 pt-2 border-t border-[#FAF7F2]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = activePopupEvent;
+                      setActivePopupEvent(null);
+                      onEditEvent(target);
+                    }}
+                    className="flex-1 py-2.5 bg-[#0D0D0D] hover:bg-[#710912] text-white text-xs font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit Agenda</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = activePopupEvent.id;
+                      setActivePopupEvent(null);
+                      onDeleteEvent(targetId);
+                    }}
+                    className="px-4 py-2.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -425,13 +443,15 @@ export function AdminAgendaView({
               Total seluruh agenda terdaftar di database: {events.length} agenda
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenCreateModal}
-            className="text-xs font-bold text-[#710912] hover:underline cursor-pointer"
-          >
-            + Tambah Agenda
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={onOpenCreateModal}
+              className="text-xs font-bold text-[#710912] hover:underline cursor-pointer"
+            >
+              + Tambah Agenda
+            </button>
+          )}
         </div>
 
         {eventsInViewMonth.length === 0 ? (
@@ -455,18 +475,30 @@ export function AdminAgendaView({
                     <span className="px-2 py-0.5 rounded-md bg-[#EFE5D2] text-[#710912] text-[10px] font-bold border border-[#EFE5D2]">
                       {e.badge || "Agenda Fakultas"}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onToggleStatus(e)}
-                      title="Klik untuk ubah status Terbit / Draf"
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer ${
-                        e.status === "DRAFT"
-                          ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
-                          : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                      }`}
-                    >
-                      {e.status === "DRAFT" ? "Draf" : "Terbit"}
-                    </button>
+                    {readOnly ? (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          e.status === "DRAFT"
+                            ? "bg-amber-50 text-amber-700 border-amber-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        }`}
+                      >
+                        {e.status === "DRAFT" ? "Draf" : "Terbit"}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onToggleStatus(e)}
+                        title="Klik untuk ubah status Terbit / Draf"
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer ${
+                          e.status === "DRAFT"
+                            ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                        }`}
+                      >
+                        {e.status === "DRAFT" ? "Draf" : "Terbit"}
+                      </button>
+                    )}
                     <span className="text-xs font-semibold text-[#710912]">
                       {e.eventDate} &bull; {e.time}
                     </span>
@@ -482,24 +514,26 @@ export function AdminAgendaView({
                   <p className="text-xs text-[#73655D] mt-0.5">{e.speaker}</p>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onEditEvent(e)}
-                    className="p-2 text-[#544942] hover:text-[#710912] hover:bg-[#FAF7F2] rounded-xl transition-colors cursor-pointer"
-                    title="Edit agenda"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteEvent(e.id)}
-                    className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-                    title="Hapus agenda"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+                {!readOnly && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onEditEvent(e)}
+                      className="p-2 text-[#544942] hover:text-[#710912] hover:bg-[#FAF7F2] rounded-xl transition-colors cursor-pointer"
+                      title="Edit agenda"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteEvent(e.id)}
+                      className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                      title="Hapus agenda"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

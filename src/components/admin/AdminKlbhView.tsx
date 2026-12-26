@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Scale,
   Plus,
@@ -101,6 +101,18 @@ export function AdminKlbhView({
     useState<KlbhCaseItem["urgency"]>("NORMAL");
   const [editChronology, setEditChronology] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    if (!isCreateOpen && !selectedCase) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsCreateOpen(false);
+        setSelectedCase(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isCreateOpen, selectedCase]);
 
   const activeCasesCount = cases.filter((c) => c.stage !== "SELESAI").length;
 
@@ -234,27 +246,26 @@ export function AdminKlbhView({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner Metric */}
-      <div className="bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_2px_16px_rgba(28,27,27,0.03)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-[#E2D9C8] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#710912] uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-[11px] font-bold text-[#710912] uppercase tracking-wider mb-1">
             <Scale className="w-4 h-4" />
-            <span>Klinik &amp; Konsultasi Bantuan Hukum (KLBH FH UPB)</span>
+            <span>Klinik Bantuan Hukum (KLBH FH UPB)</span>
           </div>
           <h2 className="font-serif text-xl font-bold text-[#0D0D0D]">
             Pelayanan Advokasi Pro Bono &amp; Pengabdian Masyarakat
           </h2>
-          <p className="text-xs text-[#73655D] mt-1">
-            Memonitor penanganan kasus peradilan masyarakat bersama tim advokat dosen &amp; mahasiswa.
+          <p className="text-xs text-[#5C5854] mt-1">
+            Pantau penanganan kasus bantuan hukum masyarakat bersama tim advokat dosen dan mahasiswa.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="text-center px-4 py-2 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8]">
+          <div className="text-center px-4 py-2 rounded-md bg-[#FAF7F2] border border-[#E2D9C8]">
             <div className="font-serif text-2xl font-bold text-[#710912]">
               {activeCasesCount}
             </div>
-            <div className="text-[10px] text-[#73655D] font-semibold">
+            <div className="text-[10px] text-[#5C5854] font-semibold">
               Kasus Aktif
             </div>
           </div>
@@ -262,30 +273,29 @@ export function AdminKlbhView({
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#710912] hover:bg-[#570000] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            <span>+ Catat Perkara</span>
+            <span>Catat Perkara</span>
           </button>
         </div>
       </div>
 
-      {/* Search, Filter & Table */}
-      <div className="bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_2px_16px_rgba(28,27,27,0.03)] p-6">
+      <div className="bg-white rounded-lg border border-[#E2D9C8] p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#9C8F85]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#73655D]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nomor perkara, pemohon..."
-                className="pl-8 pr-3 py-1.5 bg-[#FAF7F2] border border-[#E2D9C8] rounded-full text-xs text-[#0D0D0D] focus:border-[#710912] focus:bg-white focus:outline-none w-56 sm:w-64"
+                className="pl-8 pr-3 py-2 bg-[#FAF7F2] border border-[#E2D9C8] rounded-md text-xs text-[#0D0D0D] focus:border-[#710912] focus:bg-white w-56 sm:w-64"
               />
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-[#FAF7F2] rounded-full border border-[#E2D9C8] overflow-x-auto">
+            <div className="flex items-center gap-1 p-1 bg-[#FAF7F2] rounded-md border border-[#E2D9C8] overflow-x-auto">
               {(
                 ["ALL", "PENDAFTARAN", "MEDIASI", "LITIGASI", "SELESAI"] as const
               ).map((st) => (
@@ -293,10 +303,10 @@ export function AdminKlbhView({
                   key={st}
                   type="button"
                   onClick={() => setStageFilter(st)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     stageFilter === st
-                      ? "bg-white text-[#0D0D0D] shadow-xs"
-                      : "text-[#73655D] hover:text-[#0D0D0D]"
+                      ? "bg-white text-[#0D0D0D] border border-[#E2D9C8]"
+                      : "text-[#5C5854] hover:text-[#0D0D0D]"
                   }`}
                 >
                   {st === "ALL" ? "Semua" : STAGE_LABELS[st]}
@@ -305,7 +315,7 @@ export function AdminKlbhView({
             </div>
           </div>
 
-          <div className="text-xs text-[#73655D]">
+          <div className="text-xs text-[#5C5854]">
             Menampilkan{" "}
             <span className="font-bold text-[#0D0D0D]">
               {filteredCases.length}
@@ -315,15 +325,15 @@ export function AdminKlbhView({
         </div>
 
         {filteredCases.length === 0 ? (
-          <div className="py-12 px-4 text-center space-y-3 border border-dashed border-[#E2D9C8] rounded-2xl bg-[#FAF7F2]/50">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#E2D9C8] flex items-center justify-center mx-auto text-[#710912]">
+          <div className="py-12 px-4 text-center space-y-3 border border-dashed border-[#E2D9C8] rounded-md bg-[#FAF7F2]">
+            <div className="w-11 h-11 rounded-md bg-white border border-[#E2D9C8] flex items-center justify-center mx-auto text-[#710912]">
               <Scale className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-serif font-bold text-sm text-[#0D0D0D]">
                 Belum ada perkara konsultasi KLBH
               </h3>
-              <p className="text-xs text-[#73655D] mt-1 max-w-md mx-auto">
+              <p className="text-xs text-[#5C5854] mt-1 max-w-md mx-auto">
                 {searchQuery || stageFilter !== "ALL"
                   ? "Tidak ada perkara yang sesuai dengan pencarian atau filter tahapan."
                   : "Catat perkara bantuan hukum pro bono pertama untuk mulai memantau tahapan advokasi."}
@@ -332,10 +342,10 @@ export function AdminKlbhView({
             <button
               type="button"
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#710912] hover:bg-[#48060B] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#710912] hover:bg-[#570000] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Catat Perkara</span>
+              <span>Catat Perkara</span>
             </button>
           </div>
         ) : (
@@ -405,10 +415,16 @@ export function AdminKlbhView({
         )}
       </div>
 
-      {/* Modal: + Catat Perkara */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_24px_60px_rgba(28,27,27,0.22)] p-6 animate-dropdown max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCreateOpen(false);
+          }}
+        >
+          <div className="w-full max-w-lg bg-white rounded-lg border border-[#E2D9C8] shadow-[0_20px_50px_rgba(26,26,26,0.2)] p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-[#FAF7F2] mb-4">
               <div>
                 <h3 className="font-serif font-bold text-lg text-[#0D0D0D]">
@@ -557,10 +573,16 @@ export function AdminKlbhView({
         </div>
       )}
 
-      {/* Modal: Buka Berkas (Detail & Update Stage) */}
       {selectedCase && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_24px_60px_rgba(28,27,27,0.22)] p-6 animate-dropdown max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedCase(null);
+          }}
+        >
+          <div className="w-full max-w-lg bg-white rounded-lg border border-[#E2D9C8] shadow-[0_20px_50px_rgba(26,26,26,0.2)] p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-4 border-b border-[#FAF7F2] mb-4 gap-3">
               <div>
                 <span className="font-mono text-[11px] font-bold text-[#710912]">

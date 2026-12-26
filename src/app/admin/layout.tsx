@@ -6,7 +6,6 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Sementara: seluruh pengguna terautentikasi dapat mengakses layout Lintas Hukum
   await requireAuthenticatedUser();
 
   return <>{children}</>;

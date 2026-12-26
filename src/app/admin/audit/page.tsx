@@ -2,6 +2,7 @@ import React from "react";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ROLE_LABELS } from "@/lib/rbac";
+import { getEsignBadgeCountForRole } from "@/lib/esign-queries";
 import { AuditLogClient } from "./AuditLogClient";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export default async function AdminAuditPage({
     ];
   }
 
-  const [totalCount, logs, distinctActions] = await Promise.all([
+  const [totalCount, logs, distinctActions, esignCount] = await Promise.all([
     prisma.auditLog.count({ where }),
     prisma.auditLog.findMany({
       where,
@@ -74,6 +75,7 @@ export default async function AdminAuditPage({
       select: { action: true },
       orderBy: { action: "asc" },
     }),
+    getEsignBadgeCountForRole(currentUser.role),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -115,6 +117,7 @@ export default async function AdminAuditPage({
       }}
       logs={serializedLogs}
       actionOptions={actionOptions}
+      esignCount={esignCount}
       filters={{
         q,
         action: actionParam,

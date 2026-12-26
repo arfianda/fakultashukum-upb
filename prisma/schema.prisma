@@ -53,10 +53,16 @@ model User {
   lastLoginAt        DateTime?
   failedLoginCount   Int        @default(0)
   lockedUntil        DateTime?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
   posts              Post[]
   auditLogs          AuditLog[]
+  requestedSignDocs  DocumentSignRequest[] @relation("SignRequester")
+  verifiedSignDocs   DocumentSignRequest[] @relation("SignVerifier")
+  signedSignDocs     DocumentSignRequest[] @relation("SignSigner")
+  dekanSignedDocs    DocumentSignRequest[] @relation("SignDekanSigner")
+  kaprodiSignedDocs  DocumentSignRequest[] @relation("SignKaprodiSigner")
+  documentSignLogs   DocumentSignLog[]     @relation("SignLogActor")
 }
 
 model AuditLog {
@@ -228,6 +234,81 @@ model Facility {
   isPublished Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+enum DocumentSignMode {
+  UPLOAD_PDF
+  TEMPLATE_GENERATE
+}
+
+enum DocumentSignStatus {
+  SUBMITTED
+  REVISION_NEEDED
+  PENDING_SIGNATURE
+  SIGNED
+  REJECTED
+}
+
+enum SignerRoleTarget {
+  DEKAN
+  KAPRODI
+  DEKAN_AND_KAPRODI
+}
+
+model DocumentSignRequest {
+  id                String             @id @default(cuid())
+  trackingCode      String             @unique
+  documentNumber    String?
+  mode              DocumentSignMode
+  templateType      String?
+  templateData      Json?
+  title             String
+  status            DocumentSignStatus @default(SUBMITTED)
+  signerRoleTarget  SignerRoleTarget
+  requesterId       Int
+  requester         User               @relation("SignRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  verifiedById      Int?
+  verifiedBy        User?              @relation("SignVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  signerId          Int?
+  signer            User?              @relation("SignSigner", fields: [signerId], references: [id], onDelete: SetNull)
+  dekanSignerId     Int?
+  dekanSigner       User?              @relation("SignDekanSigner", fields: [dekanSignerId], references: [id], onDelete: SetNull)
+  dekanSignedAt     DateTime?
+  kaprodiSignerId   Int?
+  kaprodiSigner     User?              @relation("SignKaprodiSigner", fields: [kaprodiSignerId], references: [id], onDelete: SetNull)
+  kaprodiSignedAt   DateTime?
+  originalFileUrl   String?            @db.Text
+  signedFileUrl     String?            @db.Text
+  verificationToken String             @unique @default(uuid())
+  documentHash      String?
+  qrPosition        Json?              @default("{\"page\":1,\"x\":420,\"y\":80}")
+  kaprodiQrPosition Json?
+  notes             String?            @db.Text
+  signedAt          DateTime?
+  logs              DocumentSignLog[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([requesterId])
+  @@index([status])
+  @@index([signerRoleTarget])
+}
+
+model DocumentSignLog {
+  id         String              @id @default(cuid())
+  requestId  String
+  request    DocumentSignRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actorId    Int?
+  actor      User?               @relation("SignLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  fromStatus DocumentSignStatus?
+  toStatus   DocumentSignStatus?
+  action     String
+  notes      String?             @db.Text
+  meta       Json?
+  createdAt  DateTime            @default(now())
+
+  @@index([requestId])
+  @@index([actorId])
 }
 
 model StudyCenter {

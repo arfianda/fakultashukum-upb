@@ -394,9 +394,9 @@ function NavbarInner({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
         {
           heading: "ORGANISASI KEMAHASISWAAN",
           links: [
-            { label: "Organisasi Mahasiswa I (Lorem Ipsum)", href: "/kehidupan-mahasiswa/organisasi-1" },
-            { label: "Organisasi Mahasiswa II (Lorem Ipsum)", href: "/kehidupan-mahasiswa/organisasi-2" },
-            { label: "Organisasi Mahasiswa III (Lorem Ipsum)", href: "/kehidupan-mahasiswa/organisasi-3" },
+            { label: "Organisasi Mahasiswa I", href: "/kehidupan-mahasiswa/organisasi-1" },
+            { label: "Organisasi Mahasiswa II", href: "/kehidupan-mahasiswa/organisasi-2" },
+            { label: "Organisasi Mahasiswa III", href: "/kehidupan-mahasiswa/organisasi-3" },
           ],
         },
         {

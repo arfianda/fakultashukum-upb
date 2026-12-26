@@ -82,6 +82,7 @@ interface UsersManagementClientProps {
   labs: LabItem[];
   manageableRoles: RoleType[];
   activeSuperAdminCount: number;
+  esignCount?: number;
   filters: {
     q: string;
     role: string;
@@ -184,6 +185,7 @@ export function UsersManagementClient({
   labs,
   manageableRoles,
   activeSuperAdminCount,
+  esignCount = 0,
   filters,
 }: UsersManagementClientProps) {
   const router = useRouter();
@@ -601,7 +603,7 @@ export function UsersManagementClient({
         return "bg-amber-50 text-amber-900 border-amber-200";
       case "DEKAN":
       case "WADEK":
-        return "bg-purple-50 text-purple-900 border-purple-200";
+        return "bg-[#FAF7F2] text-[#710912] border-[#C28D39]";
       case "DOSEN":
         return "bg-blue-50 text-blue-900 border-blue-200";
       case "STAFF":
@@ -617,23 +619,21 @@ export function UsersManagementClient({
         mobileOpen={mobileSidebarOpen}
         setMobileOpen={setMobileSidebarOpen}
         userRole={currentUser.role}
+        esignCount={esignCount}
       />
 
-      <div className="lg:pl-72 flex flex-col min-h-screen">
+      <div className="lg:pl-64 flex flex-col min-h-screen">
         <AdminHeader
-          onOpenSearch={() => {}}
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
           currentUser={currentUser}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {/* Page Header */}
-          <div className="bg-white rounded-3xl border border-[#E2D9C8] p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="bg-white rounded-lg border border-[#E2D9C8] p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFE5D2]/70 text-[#710912] text-[11px] font-bold uppercase tracking-wider mb-2">
-                <Users className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#710912] block mb-1">
                 Manajemen Identitas &amp; Otorisasi
-              </div>
+              </span>
               <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0D0D0D]">
                 Manajemen Pengguna Sistem
               </h1>
@@ -734,7 +734,7 @@ export function UsersManagementClient({
                   <option value="">Semua Role</option>
                   {ALL_ROLES.map((r) => (
                     <option key={r} value={r}>
-                      {r} — {ROLE_LABELS[r]}
+                      {r} - {ROLE_LABELS[r]}
                     </option>
                   ))}
                 </select>
@@ -840,7 +840,7 @@ export function UsersManagementClient({
 
                           <td className="py-3.5 px-4 font-mono text-[11px] text-[#544942]">
                             {u.identifier || (
-                              <span className="text-[#9C8F85] italic">—</span>
+                              <span className="text-[#9C8F85] italic">-</span>
                             )}
                           </td>
 
@@ -1118,7 +1118,7 @@ export function UsersManagementClient({
                   >
                     {manageableRoles.map((r) => (
                       <option key={r} value={r}>
-                        {r} — {ROLE_LABELS[r]}
+                        {r} - {ROLE_LABELS[r]}
                       </option>
                     ))}
                   </select>
@@ -1237,7 +1237,7 @@ export function UsersManagementClient({
                 >
                   {manageableRoles.map((r) => (
                     <option key={r} value={r}>
-                      {r} — {ROLE_LABELS[r]}
+                      {r} - {ROLE_LABELS[r]}
                     </option>
                   ))}
                 </select>
@@ -1521,13 +1521,13 @@ export function UsersManagementClient({
                                 #{r.rowNumber}
                               </td>
                               <td className="py-2 px-3 font-medium">
-                                {r.name || "—"}
+                                {r.name || "-"}
                               </td>
                               <td className="py-2 px-3 font-mono text-[11px]">
-                                {r.email || "—"}
+                                {r.email || "-"}
                               </td>
                               <td className="py-2 px-3 font-mono text-[11px]">
-                                {r.identifier || "—"}
+                                {r.identifier || "-"}
                               </td>
                               <td className="py-2 px-3 font-bold">{r.role}</td>
                               <td className="py-2 px-3">
@@ -1617,7 +1617,7 @@ export function UsersManagementClient({
                             {cred.email}
                           </td>
                           <td className="py-2 px-3 font-mono text-[11px]">
-                            {cred.identifier || "—"}
+                            {cred.identifier || "-"}
                           </td>
                           <td className="py-2 px-3 font-bold text-[#710912]">
                             {cred.role}

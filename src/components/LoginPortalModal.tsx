@@ -13,7 +13,7 @@ import {
   ArrowRight,
   X,
   Lock,
-  Sparkles,
+  Info,
   User,
   Eye,
   EyeOff,
@@ -377,7 +377,7 @@ export function LoginPortalModal({ isOpen, onClose }: LoginPortalModalProps) {
             {/* Bottom Footer Note (PMB Prospective Student Link) */}
             <div className="bg-[#FAF7F2] border-t border-[#E2D9C8] px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#544942]">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#C28D39] shrink-0" />
+                <Info className="w-4 h-4 text-[#C28D39] shrink-0" />
                 <span>
                   Belum memiliki akun sivitas? Calon mahasiswa baru dapat mendaftar langsung di portal seleksi.
                 </span>

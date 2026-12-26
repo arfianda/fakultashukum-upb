@@ -163,7 +163,7 @@ The palette balances historical collegiate richness with clean readability.
 
 ## Typography
 
-The type system pairs **Playfair Display**—an editorial serif possessing scholarly authority and refined proportion—with **Plus Jakarta Sans**—a clean, geometric humanist sans-serif optimized for dense legal text, administrative data, and interface elements.
+The type system pairs **Playfair Display** (an editorial serif with scholarly authority and refined proportion) with **Inter** (a clean humanist sans-serif optimized for dense legal text, administrative data, and interface elements).
 
 - **Display & Headlines**: Always rendered in Playfair Display. Headlines require relaxed vertical tracking and disciplined line-heights to emulate high-end university press publications.
 - **Editorial Proportions**: Long-form article and case briefs default to `body-lg` (18px) with a generous 30px line height to facilitate uninterrupted scholarly study.
@@ -188,25 +188,31 @@ This system avoids synthetic software shadows, glossy skeuomorphism, and float p
 
 ## Shapes
 
-The design system utilizes **sharp, architectural zero-radius geometries (`roundedness: 0`)**. 
+The design system utilizes **subtle, modern architectural radius (`rounded-md` / `6px` for controls, `rounded-lg` / `8px` for cards, panels, and modals)**.
 
-Sharp corners reinforce the permanence of institutional stone, classical parchment, archival volumes, and formal legal documents. Every card, button, text input, menu panel, and metadata badge retains strict 90-degree corners. Visual softness is achieved entirely through typographic warmth and balanced margins, not rounded edges.
+Restrained corner rounding keeps the interface contemporary and comfortable for daily administrative use without slipping into oversized pill-bubble shapes (`rounded-3xl` / `rounded-full`). Full pill rounding is reserved strictly for compact status indicators or circular icon buttons where shape communicates function.
+
+## Access Tiers (Dashboard)
+
+- **Admin & Approvers (`ADMIN`, `DEKAN`, `WADEK`)**: Manage institutional content, verify documents, approve E-Sign requests, and administer accounts according to role permissions.
+- **Standard Users (`DOSEN`, `MAHASISWA`)**: Read-only access to **Jadwal Lab Peradilan Semu**, personal E-Sign submission/tracking, and account security (password updates).
+- **SuperAdmin (`SUPER_ADMIN`)**: Full access to every admin and user feature for governance and testing.
 
 ## Components
 
 ### Buttons
-- **Primary**: Deep Maroon (`#800000`) background, crisp white text, sharp 0px radius, uppercase `label-md` tracking. Hover initiates a transition to Deep Maroon Dark (`#5A0000`).
-- **Secondary / Institutional**: Transparent background with a 1px solid border (`#800000` or `#1A1A1A`), dark charcoal text. Hover fills the background with `#F8F7F4`.
+- **Primary**: Deep Maroon (`#800000`) background, crisp white text, `rounded-md` (6px), uppercase or sentence-case medium tracking. Hover initiates a transition to Deep Maroon Dark (`#5A0000`).
+- **Secondary / Institutional**: Transparent or white background with a 1px solid border (`#800000` or `#E5E1DA`), dark charcoal text, `rounded-md`. Hover fills the background with `#F8F7F4`.
 - **Text / Editorial Action**: Raw text with an explicit 1px underline positioned 4px below the baseline; transitions to Antique Bronze (`#C5A059`) on hover.
 
 ### Chips & Taxonomy Badges
-- Structural tags for legal categories, academic terms, and journal citations.
-- Styled with a transparent background, 1px solid border in `#E5E1DA`, and 11px uppercase `label-sm` in `#5C5854`.
+- Structural tags for legal categories, academic terms, and real statuses.
+- Styled with a crisp 1px border in `#E5E1DA`, `rounded` (4px), and 11px `label-sm` in `#5C5854` (no decorative glow or pulsing dots).
 - Featured/Honors variants utilize a pale cream background (`#F8F7F4`) with Antique Bronze borders (`#C5A059`).
 
 ### Input Fields & Search
-- Grounded rectangular fields with 1px border (`#E5E1DA`) over white backgrounds.
-- Focus state shifts the border to 1px `#800000` with zero glow.
+- Grounded rectangular fields with `rounded-md` (6px) and 1px border (`#E5E1DA`) over white backgrounds.
+- Focus state shifts the border to 1px `#800000` with a visible `focus-visible` outline (`2px solid #710912`, offset `2px`).
 - Labels are positioned statically above the field in `label-md` styling for immediate accessibility and clarity.
 
 ### Lists & Directories
@@ -214,9 +220,9 @@ Sharp corners reinforce the permanence of institutional stone, classical parchme
 - Items feature generous vertical padding (`space-lg`), prominent serif row titles, and aligned right-hand metadata. Hover states tint the row to `#F8F7F4`.
 
 ### Cards & Dossiers
-- Built on `#FFFFFF` backgrounds bordered by a 1px `#E5E1DA` frame.
-- Image containers maintain an editorial 3:2 or 4:5 aspect ratio without radius.
-- Cards feature top accent lines in `#800000` or `#C5A059` (2px) to designate featured scholarship, event lectures, or press statements.
+- Built on `#FFFFFF` backgrounds bordered by a 1px `#E5E1DA` frame with `rounded-lg` (8px).
+- Image containers maintain an editorial 3:2 or 4:5 aspect ratio with `rounded-md` (6px).
+- Cards avoid heavy floating shadows or hover Z-lift; interactive states shift border color to `#C5A059` or `#800000`.
 
 ### Blockquotes & Case Citations
 - Prominently set in Playfair Display italic (`headline-sm`).

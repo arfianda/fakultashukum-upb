@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { toast } from "sonner";
 import { logoutAction } from "@/lib/actions/auth";
 import {
   Search,
@@ -20,12 +21,12 @@ import {
   Calendar,
   Scale,
   ChevronRight,
-  Sparkles,
+  FileSignature,
 } from "lucide-react";
 import type { ActionQueueItem } from "@/lib/admin-dashboard";
 
 interface AdminHeaderProps {
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onOpenMobileMenu: () => void;
   onNavigateToView?: (view: "overview" | "articles" | "agenda" | "faculty" | "klbh") => void;
   actionQueue?: {
@@ -46,7 +47,7 @@ interface NotificationItem {
   time: string;
   unread: boolean;
   desc: string;
-  category: "jurnal" | "jadwal" | "klbh";
+  category: "jurnal" | "jadwal" | "klbh" | "esign";
   href?: string;
   targetView?: "articles" | "agenda" | "klbh" | "overview";
 }
@@ -99,8 +100,48 @@ export function AdminHeader({
     (userRole && roleSubtitleMap[userRole]) || "Hak Akses Sistem";
 
   const [readIds, setReadIds] = useState<string[]>([]);
+  const [liveQueue, setLiveQueue] = useState<
+    { items: ActionQueueItem[]; totalCount: number } | undefined
+  >(undefined);
+  const prevQueueCountRef = useRef(actionQueue?.totalCount ?? 0);
 
-  const notifications: NotificationItem[] = (actionQueue?.items ?? []).map(
+  // Lightweight 15s background polling for real-time bell notifications
+  useEffect(() => {
+    if (!actionQueue) return;
+    prevQueueCountRef.current = actionQueue.totalCount;
+    const interval = setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/admin/dashboard-summary", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const nextQueue = json?.data?.actionQueue as
+          | { items: ActionQueueItem[]; totalCount: number }
+          | undefined;
+        if (!nextQueue) return;
+
+        if (nextQueue.totalCount > prevQueueCountRef.current) {
+          const newest = nextQueue.items[0];
+          if (newest) {
+            toast.info(newest.urgency || "Notifikasi Baru", {
+              description: `${newest.title}: ${newest.subtitle}`,
+            });
+          }
+        }
+        prevQueueCountRef.current = nextQueue.totalCount;
+        setLiveQueue(nextQueue);
+      } catch {
+        // silent ignore on transient network hiccup
+      }
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [actionQueue]);
+
+  const activeQueue = liveQueue ?? actionQueue;
+
+  const notifications: NotificationItem[] = (activeQueue?.items ?? []).map(
     (item) => ({
       id: item.id,
       title: item.title,
@@ -108,7 +149,9 @@ export function AdminHeader({
       unread: !readIds.includes(item.id),
       desc: item.subtitle,
       category:
-        item.kind === "klbh"
+        item.kind === "esign"
+          ? "esign"
+          : item.kind === "klbh"
           ? "klbh"
           : item.kind === "draft_post"
           ? "jurnal"
@@ -119,10 +162,10 @@ export function AdminHeader({
   );
 
   const unreadCount =
-    actionQueue !== undefined
+    activeQueue !== undefined
       ? Math.max(
           0,
-          actionQueue.totalCount -
+          activeQueue.totalCount -
             notifications.filter((n) => !n.unread).length
         )
       : 0;
@@ -176,6 +219,8 @@ export function AdminHeader({
 
   const getCategoryIcon = (category: NotificationItem["category"]) => {
     switch (category) {
+      case "esign":
+        return <FileSignature className="w-4 h-4 text-[#710912]" />;
       case "jurnal":
         return <FileText className="w-4 h-4 text-[#710912]" />;
       case "jadwal":
@@ -185,316 +230,297 @@ export function AdminHeader({
     }
   };
 
-  return (
-    <header className="sticky top-0 z-30 pt-4 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white/85 backdrop-blur-md rounded-3xl border border-[#E2D9C8] shadow-[0_2px_16px_rgba(28,27,27,0.03)] px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-        {/* Left: Mobile Toggle & Pill Search Bar */}
-        <div className="flex items-center gap-3 flex-1 max-w-xl">
-          <button
-            onClick={onOpenMobileMenu}
-            aria-label="Buka menu navigasi"
-            className="lg:hidden p-2 rounded-xl text-[#544942] hover:bg-[#FAF7F2] hover:text-[#0D0D0D] transition-colors cursor-pointer"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+  const isAdminGroup = ["SUPER_ADMIN", "ADMIN", "DEKAN", "WADEK"].includes(userRole);
 
-          {/* Interactive Pill Search Trigger */}
+  return (
+    <header className="sticky top-0 z-30 bg-white border-b border-[#E2D9C8] px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3 flex-1 max-w-xl min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          aria-label="Buka menu navigasi"
+          className="lg:hidden p-2 rounded-md border border-[#E2D9C8] text-[#544942] hover:bg-[#FAF7F2] hover:text-[#0D0D0D] transition-colors cursor-pointer shrink-0"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        {onOpenSearch && (
           <button
             type="button"
             onClick={onOpenSearch}
-            className="w-full flex items-center justify-between px-4 py-2 bg-[#FAF7F2] hover:bg-white border border-[#E2D9C8] hover:border-[#710912]/40 hover:shadow-[0_4px_14px_rgba(113,9,18,0.06)] rounded-full text-left transition-all duration-200 group cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2 bg-[#FAF7F2] hover:bg-white border border-[#E2D9C8] hover:border-[#710912]/40 rounded-md text-left transition-colors group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5 text-xs text-[#73655D] group-hover:text-[#0D0D0D] transition-colors">
-              <Search className="w-4 h-4 text-[#9C8F85] group-hover:text-[#710912] group-hover:scale-110 transition-all" />
-              <span className="hidden sm:inline">
-                Cari artikel, agenda sidang, direktori pakar...
+            <div className="flex items-center gap-2.5 text-xs text-[#5C5854] group-hover:text-[#0D0D0D] min-w-0">
+              <Search className="w-4 h-4 text-[#73655D] group-hover:text-[#710912] shrink-0" />
+              <span className="hidden sm:inline truncate">
+                Cari artikel, jadwal, atau dosen...
               </span>
               <span className="sm:hidden">Cari data...</span>
             </div>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-medium text-[#73655D] group-hover:text-[#710912] bg-white rounded-md border border-[#E2D9C8] group-hover:border-[#710912]/30 shadow-xs transition-colors">
-              <span className="text-xs">⌘</span>K
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#5C5854] bg-white rounded border border-[#E2D9C8] shrink-0">
+              Ctrl K
             </kbd>
           </button>
-        </div>
+        )}
+      </div>
 
-        {/* Right: Message, Notification Bell & Profile Pill */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Quick Chat / Message icon */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {isAdminGroup && onNavigateToView && (
           <button
             type="button"
-            onClick={() => {
-              if (onNavigateToView) {
-                onNavigateToView("klbh");
-              }
-            }}
-            title="Pesan &amp; Notula Konsultasi KLBH"
-            className="relative w-9 h-9 rounded-full bg-[#FAF7F2] hover:bg-[#710912] border border-[#E2D9C8] hover:border-[#710912] flex items-center justify-center text-[#544942] hover:text-white hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-pointer"
+            onClick={() => onNavigateToView("klbh")}
+            aria-label="Buka Konsultasi KLBH"
+            title="Konsultasi KLBH"
+            className="relative w-9 h-9 rounded-md bg-[#FAF7F2] hover:bg-[#710912] border border-[#E2D9C8] hover:border-[#710912] flex items-center justify-center text-[#544942] hover:text-white transition-colors cursor-pointer"
           >
             <MessageSquare className="w-4 h-4" />
           </button>
+        )}
 
-          {/* Notification Bell with Badge */}
-          <div className="relative" ref={notifRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setShowNotifications((prev) => !prev);
-                setShowProfileMenu(false);
-              }}
-              aria-expanded={showNotifications}
-              title="Pemberitahuan Sistem"
-              className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                showNotifications
-                  ? "bg-[#710912] border-[#710912] text-white shadow-sm shadow-[#710912]/25"
-                  : "bg-[#FAF7F2] hover:bg-white border-[#E2D9C8] hover:border-[#710912]/50 text-[#544942] hover:text-[#710912] hover:-translate-y-0.5 hover:shadow-xs"
-              }`}
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-[#710912] text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
+        <div className="relative" ref={notifRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setShowNotifications((prev) => !prev);
+              setShowProfileMenu(false);
+            }}
+            aria-expanded={showNotifications}
+            aria-label="Pemberitahuan sistem"
+            title="Pemberitahuan Sistem"
+            className={`relative w-9 h-9 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
+              showNotifications
+                ? "bg-[#710912] border-[#710912] text-white"
+                : "bg-[#FAF7F2] hover:bg-white border-[#E2D9C8] hover:border-[#710912]/50 text-[#544942] hover:text-[#710912]"
+            }`}
+          >
+            <Bell className="w-4 h-4" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-[#710912] text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
+                {unreadCount}
+              </span>
+            )}
+          </button>
 
-            {/* Notification Popover */}
-            {showNotifications && (
-              <div className="absolute right-0 mt-3 w-80 sm:w-[400px] bg-white rounded-3xl border border-[#E2D9C8] shadow-[0_16px_40px_rgba(28,27,27,0.14)] overflow-hidden z-50 animate-dropdown">
-                {/* Popover Header */}
-                <div className="p-4 bg-gradient-to-b from-[#FAF7F2] to-white border-b border-[#E2D9C8]/70">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-serif font-bold text-base text-[#0D0D0D]">
-                        Notifikasi
+          {showNotifications && (
+            <div className="absolute right-0 mt-2 w-80 sm:w-[380px] bg-white rounded-lg border border-[#E2D9C8] shadow-[0_12px_28px_rgba(26,26,26,0.1)] overflow-hidden z-50">
+              <div className="p-4 bg-[#FAF7F2] border-b border-[#E2D9C8]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-serif font-bold text-base text-[#0D0D0D]">
+                      Notifikasi
+                    </span>
+                    {unreadCount > 0 ? (
+                      <span className="px-2 py-0.5 text-[10px] font-bold bg-[#710912] text-white rounded">
+                        {unreadCount} baru
                       </span>
-                      {unreadCount > 0 ? (
-                        <span className="px-2.5 py-0.5 text-[10px] font-bold bg-[#710912] text-white rounded-full shadow-2xs">
-                          {unreadCount} baru
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
-                          Semua terbaca
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={unreadCount === 0}
-                      onClick={handleMarkAllAsRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#710912] hover:text-[#48060B] disabled:text-[#9C8F85] disabled:cursor-default px-2.5 py-1 rounded-full hover:bg-[#EFE5D2]/50 disabled:hover:bg-transparent transition-colors cursor-pointer"
-                    >
-                      <CheckCheck className="w-3.5 h-3.5" />
-                      <span>Tandai dibaca</span>
-                    </button>
+                    ) : (
+                      <span className="px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded">
+                        Semua terbaca
+                      </span>
+                    )}
                   </div>
 
-                  {/* Filter Pills */}
-                  <div className="flex items-center gap-1.5 mt-3">
-                    <button
-                      type="button"
-                      onClick={() => setNotifFilter("all")}
-                      className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                        notifFilter === "all"
-                          ? "bg-[#0D0D0D] text-white shadow-2xs"
-                          : "bg-white text-[#544942] border border-[#E2D9C8] hover:border-[#710912]/40 hover:text-[#0D0D0D]"
-                      }`}
-                    >
-                      Semua ({notifications.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNotifFilter("unread")}
-                      className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                        notifFilter === "unread"
-                          ? "bg-[#710912] text-white shadow-2xs"
-                          : "bg-white text-[#544942] border border-[#E2D9C8] hover:border-[#710912]/40 hover:text-[#0D0D0D]"
-                      }`}
-                    >
-                      Belum Dibaca ({unreadCount})
-                    </button>
-                  </div>
-                </div>
-
-                {/* Notification Items List */}
-                <div className="p-2.5 space-y-1.5 max-h-80 overflow-y-auto">
-                  {filteredNotifications.length === 0 ? (
-                    <div className="py-8 px-4 text-center space-y-1.5">
-                      <div className="w-9 h-9 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] flex items-center justify-center mx-auto text-[#710912]">
-                        <Sparkles className="w-4 h-4" />
-                      </div>
-                      <p className="text-xs font-semibold text-[#0D0D0D]">
-                        Tidak ada notifikasi belum dibaca
-                      </p>
-                      <p className="text-[11px] text-[#73655D]">
-                        Seluruh pemberitahuan operasional telah Anda tinjau.
-                      </p>
-                    </div>
-                  ) : (
-                    filteredNotifications.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleNotificationClick(item)}
-                        className={`w-full text-left p-3 rounded-2xl border transition-all duration-200 group flex items-start gap-3 cursor-pointer ${
-                          item.unread
-                            ? "bg-[#FAF7F2]/90 hover:bg-white border-[#E2D9C8] hover:border-[#710912]/40 hover:shadow-[0_6px_16px_rgba(113,9,18,0.07)] hover:-translate-y-0.5"
-                            : "bg-white hover:bg-[#FAF7F2]/70 border-transparent hover:border-[#E2D9C8]"
-                        }`}
-                      >
-                        {/* Left Icon Box */}
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${
-                            item.unread
-                              ? "bg-white border-[#E2D9C8] shadow-2xs"
-                              : "bg-[#FAF7F2] border-[#E2D9C8]/60"
-                          }`}
-                        >
-                          {getCategoryIcon(item.category)}
-                        </div>
-
-                        {/* Content */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <span
-                              className={`text-xs leading-snug transition-colors group-hover:text-[#710912] ${
-                                item.unread
-                                  ? "font-bold text-[#0D0D0D]"
-                                  : "font-semibold text-[#544942]"
-                              }`}
-                            >
-                              {item.title}
-                            </span>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[10px] text-[#9C8F85] whitespace-nowrap">
-                                {item.time}
-                              </span>
-                              {item.unread && (
-                                <span
-                                  className="w-2 h-2 rounded-full bg-[#710912] shrink-0"
-                                  title="Belum dibaca"
-                                />
-                              )}
-                            </div>
-                          </div>
-                          <p className="text-[11px] text-[#544942] mt-1 leading-relaxed line-clamp-2">
-                            {item.desc}
-                          </p>
-                          <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#710912] opacity-0 group-hover:opacity-100 transition-opacity">
-                            <span>Buka rincian</span>
-                            <ChevronRight className="w-3 h-3" />
-                          </div>
-                        </div>
-                      </button>
-                    ))
-                  )}
-                </div>
-
-                {/* Popover Footer */}
-                <div className="px-4 py-2.5 bg-[#FAF7F2] border-t border-[#E2D9C8]/80 flex items-center justify-between">
-                  <span className="text-[11px] text-[#73655D]">
-                    Klik item untuk menandai dibaca
-                  </span>
-                  {userRole === "SUPER_ADMIN" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowNotifications(false);
-                        router.push("/admin/audit");
-                      }}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#710912] hover:underline cursor-pointer"
-                    >
-                      <span>Log Audit</span>
-                      <ChevronRight className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Profile Pill */}
-          <div className="relative" ref={profileRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setShowProfileMenu((prev) => !prev);
-                setShowNotifications(false);
-              }}
-              className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1 bg-[#FAF7F2] hover:bg-white border rounded-full transition-all duration-200 cursor-pointer ${
-                showProfileMenu
-                  ? "border-[#710912] shadow-xs bg-white"
-                  : "border-[#E2D9C8] hover:border-[#710912]/40 hover:shadow-xs"
-              }`}
-            >
-              <div className="relative w-8 h-8 rounded-full overflow-hidden bg-[#710912] text-[#EFE5D2] flex items-center justify-center font-bold text-xs shadow-xs">
-                <User className="w-4 h-4 text-[#EFE5D2]" />
-              </div>
-
-              <div className="hidden sm:block text-left">
-                <div className="font-semibold text-xs text-[#0D0D0D] leading-tight">
-                  {userName}
-                </div>
-                <div className="text-[11px] text-[#73655D] leading-tight">
-                  {userHandle}
-                </div>
-              </div>
-
-              <ChevronDown
-                className={`w-3.5 h-3.5 text-[#73655D] transition-transform duration-200 ${
-                  showProfileMenu ? "rotate-180 text-[#710912]" : ""
-                }`}
-              />
-            </button>
-
-            {/* Profile Menu Dropdown */}
-            {showProfileMenu && (
-              <div className="absolute right-0 mt-3 w-60 bg-white rounded-2xl border border-[#E2D9C8] shadow-[0_12px_32px_rgba(28,27,27,0.12)] p-2 z-50 animate-dropdown">
-                <div className="px-3 py-2.5 border-b border-[#FAF7F2] mb-1">
-                  <p className="font-serif font-bold text-xs text-[#0D0D0D]">
-                    {userName}
-                  </p>
-                  <p className="text-[11px] text-[#73655D]">{roleSubtitle}</p>
-                </div>
-
-                {(userRole === "SUPER_ADMIN" || userRole === "ADMIN") && (
-                  <Link
-                    href="/admin/users"
-                    onClick={() => setShowProfileMenu(false)}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#544942] hover:bg-[#FAF7F2] hover:text-[#710912] transition-colors"
-                  >
-                    <User className="w-3.5 h-3.5" />
-                    <span>Manajemen Pengguna</span>
-                  </Link>
-                )}
-
-                <Link
-                  href="/"
-                  target="_blank"
-                  onClick={() => setShowProfileMenu(false)}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#544942] hover:bg-[#FAF7F2] hover:text-[#710912] transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Kunjungi Portal Publik</span>
-                </Link>
-
-                <div className="px-3 py-2 text-[11px] text-[#544942] flex items-center gap-2 border-t border-[#FAF7F2] mt-1">
-                  <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Sesi Aman (DOMPurify)</span>
-                </div>
-
-                <form action={logoutAction} className="mt-1">
                   <button
-                    type="submit"
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+                    type="button"
+                    disabled={unreadCount === 0}
+                    onClick={handleMarkAllAsRead}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#710912] hover:text-[#48060B] disabled:text-[#9C8F85] disabled:cursor-default px-2 py-1 rounded hover:bg-[#EFE5D2]/50 disabled:hover:bg-transparent transition-colors cursor-pointer"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Keluar</span>
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    <span>Tandai dibaca</span>
                   </button>
-                </form>
+                </div>
+
+                <div className="flex items-center gap-1.5 mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setNotifFilter("all")}
+                    className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                      notifFilter === "all"
+                        ? "bg-[#0D0D0D] text-white"
+                        : "bg-white text-[#544942] border border-[#E2D9C8] hover:border-[#710912]/40 hover:text-[#0D0D0D]"
+                    }`}
+                  >
+                    Semua ({notifications.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNotifFilter("unread")}
+                    className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                      notifFilter === "unread"
+                        ? "bg-[#710912] text-white"
+                        : "bg-white text-[#544942] border border-[#E2D9C8] hover:border-[#710912]/40 hover:text-[#0D0D0D]"
+                    }`}
+                  >
+                    Belum Dibaca ({unreadCount})
+                  </button>
+                </div>
               </div>
-            )}
-          </div>
+
+              <div className="p-2 space-y-1 max-h-80 overflow-y-auto">
+                {filteredNotifications.length === 0 ? (
+                  <div className="py-8 px-4 text-center space-y-1.5">
+                    <div className="w-9 h-9 rounded-md bg-[#FAF7F2] border border-[#E2D9C8] flex items-center justify-center mx-auto text-[#710912]">
+                      <CheckCheck className="w-4 h-4" />
+                    </div>
+                    <p className="text-xs font-semibold text-[#0D0D0D]">
+                      Tidak ada notifikasi belum dibaca
+                    </p>
+                    <p className="text-[11px] text-[#5C5854]">
+                      Seluruh pemberitahuan operasional telah ditinjau.
+                    </p>
+                  </div>
+                ) : (
+                  filteredNotifications.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNotificationClick(item)}
+                      className={`w-full text-left p-2.5 rounded-md border transition-colors group flex items-start gap-3 cursor-pointer ${
+                        item.unread
+                          ? "bg-[#FAF7F2] hover:bg-white border-[#E2D9C8] hover:border-[#710912]/40"
+                          : "bg-white hover:bg-[#FAF7F2] border-transparent hover:border-[#E2D9C8]"
+                      }`}
+                    >
+                      <div className="w-8 h-8 rounded-md flex items-center justify-center shrink-0 bg-white border border-[#E2D9C8]">
+                        {getCategoryIcon(item.category)}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <span
+                            className={`text-xs leading-snug group-hover:text-[#710912] ${
+                              item.unread
+                                ? "font-bold text-[#0D0D0D]"
+                                : "font-semibold text-[#544942]"
+                            }`}
+                          >
+                            {item.title}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[10px] text-[#73655D] whitespace-nowrap">
+                              {item.time}
+                            </span>
+                            {item.unread && (
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-[#710912] shrink-0"
+                                title="Belum dibaca"
+                              />
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-[#544942] mt-0.5 leading-relaxed line-clamp-2">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+
+              <div className="px-4 py-2.5 bg-[#FAF7F2] border-t border-[#E2D9C8] flex items-center justify-between">
+                <span className="text-[11px] text-[#5C5854]">
+                  Klik item untuk menandai dibaca
+                </span>
+                {userRole === "SUPER_ADMIN" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNotifications(false);
+                      router.push("/admin/audit");
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#710912] hover:underline cursor-pointer"
+                  >
+                    <span>Log Audit</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="relative" ref={profileRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setShowProfileMenu((prev) => !prev);
+              setShowNotifications(false);
+            }}
+            aria-expanded={showProfileMenu}
+            className={`flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 bg-[#FAF7F2] hover:bg-white border rounded-md transition-colors cursor-pointer ${
+              showProfileMenu
+                ? "border-[#710912] bg-white"
+                : "border-[#E2D9C8] hover:border-[#710912]/40"
+            }`}
+          >
+            <div className="w-7 h-7 rounded bg-[#710912] text-[#EFE5D2] flex items-center justify-center shrink-0">
+              <User className="w-3.5 h-3.5" />
+            </div>
+
+            <div className="hidden sm:block text-left">
+              <div className="font-semibold text-xs text-[#0D0D0D] leading-tight">
+                {userName}
+              </div>
+              <div className="text-[10px] text-[#5C5854] leading-tight">
+                {userHandle}
+              </div>
+            </div>
+
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-[#5C5854] transition-transform duration-150 ${
+                showProfileMenu ? "rotate-180 text-[#710912]" : ""
+              }`}
+            />
+          </button>
+
+          {showProfileMenu && (
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg border border-[#E2D9C8] shadow-[0_12px_28px_rgba(26,26,26,0.1)] p-1.5 z-50">
+              <div className="px-3 py-2 border-b border-[#E2D9C8] mb-1">
+                <p className="font-serif font-bold text-xs text-[#0D0D0D]">
+                  {userName}
+                </p>
+                <p className="text-[11px] text-[#5C5854]">{roleSubtitle}</p>
+              </div>
+
+              {(userRole === "SUPER_ADMIN" || userRole === "ADMIN") && (
+                <Link
+                  href="/admin/users"
+                  onClick={() => setShowProfileMenu(false)}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-[#544942] hover:bg-[#FAF7F2] hover:text-[#710912] transition-colors"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Manajemen Pengguna</span>
+                </Link>
+              )}
+
+              <Link
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setShowProfileMenu(false)}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-[#544942] hover:bg-[#FAF7F2] hover:text-[#710912] transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Kunjungi Portal Publik</span>
+              </Link>
+
+              <div className="px-3 py-2 text-[11px] text-[#5C5854] flex items-center gap-2 border-t border-[#E2D9C8] mt-1">
+                <Shield className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Sesi Terautentikasi</span>
+              </div>
+
+              <form action={logoutAction} className="mt-1">
+                <button
+                  type="submit"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Keluar</span>
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </div>
     </header>

@@ -91,19 +91,17 @@ export function Hero({ onOpenAdmission }: { onOpenAdmission?: () => void }) {
             href="https://pelitabangsa.siakadcloud.com/spmbfront/jalur-seleksi?jenjang=S1&jalur=&unit=74201&status="
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-[#890C25] hover:bg-[#6B081B] text-white text-xs sm:text-sm font-bold tracking-wide transition-all shadow-xl hover:shadow-2xl hover:scale-102 active:scale-98 cursor-pointer group border border-white/15"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 sm:px-8 py-3.5 rounded-md bg-[#890C25] hover:bg-[#6B081B] text-white text-xs sm:text-sm font-bold tracking-wide transition-colors cursor-pointer border border-white/15"
           >
-            <span className="w-2 h-2 rounded-full bg-[#EFE5D2] group-hover:scale-125 transition-transform shrink-0" />
             <span>Pendaftaran Mahasiswa Baru</span>
           </a>
 
-          {/* Secondary Glassmorphism Pill */}
           <a
             href="#akademik"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-semibold text-white hover:text-[#EFE5D2] transition-all shadow-sm group"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/25 text-xs sm:text-sm font-semibold text-white hover:text-[#EFE5D2] transition-colors group"
           >
-            <span>Temukan Kurikulum &amp; Konsentrasi</span>
-            <ArrowRight className="w-4 h-4 text-[#C28D39] group-hover:translate-x-1 transition-transform" />
+            <span>Lihat Kurikulum &amp; Konsentrasi</span>
+            <ArrowRight className="w-4 h-4 text-[#C28D39]" />
           </a>
         </motion.div>
       </div>

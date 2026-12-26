@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -33,6 +33,12 @@ const ROLE_SHORTCUTS = [
     icon: GraduationCap,
   },
   {
+    key: "dosen",
+    label: "Dosen",
+    identifier: "dosen@pelitabangsa.ac.id",
+    icon: BookOpen,
+  },
+  {
     key: "pimpinan",
     label: "Pimpinan",
     identifier: "dekan@pelitabangsa.ac.id",
@@ -62,6 +68,15 @@ export default function UniversalLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isHelpOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsHelpOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isHelpOpen]);
 
   // Dynamic Smart Role Detection
   const detectedRole = useMemo<DetectedRole>(() => {
@@ -140,21 +155,15 @@ export default function UniversalLoginPage() {
           </Link>
         </div>
 
-        {/* Center: Legal Maxim & Institution Pillars */}
         <div className="relative z-10 my-auto py-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-[#EFE5D2] text-[11px] font-semibold tracking-wider uppercase mb-6 border border-white/10">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#EFE5D2]" />
-            <span>Integritas &bull; Yurisprudensi &bull; Keadilan</span>
-          </div>
-
           <h1 className="font-serif text-3xl xl:text-4xl font-bold leading-tight text-white mb-4">
             Ekosistem Akademik &amp; Kemahiran Litigasi
           </h1>
 
-          <blockquote className="font-serif italic text-sm xl:text-base text-[#EFE5D2]/90 leading-relaxed mb-8 border-l-2 border-[#EFE5D2]/40 pl-4">
+          <blockquote className="font-serif italic text-sm xl:text-base text-[#EFE5D2]/90 leading-relaxed mb-8 border-l-2 border-[#C28D39] pl-4">
             &ldquo;Iustitia est constans et perpetua voluntas ius suum cuique tribuendi.&rdquo;
-            <span className="block not-italic text-[11px] font-sans uppercase tracking-widest text-[#EFE5D2]/60 mt-2 font-normal">
-              — Ulpianus &bull; Digestum Iustiniani
+            <span className="block not-italic text-[11px] font-sans uppercase tracking-widest text-[#EFE5D2]/70 mt-2 font-normal">
+              - Ulpianus, Digestum Iustiniani
             </span>
           </blockquote>
 
@@ -174,9 +183,8 @@ export default function UniversalLoginPage() {
           </div>
         </div>
 
-        {/* Bottom: Institutional Security Credentials */}
-        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-[#EFE5D2]/60">
-          <span>Enkripsi Sesi TLS 256-Bit</span>
+        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-[#EFE5D2]/70">
+          <span>Fakultas Hukum</span>
           <span>Universitas Pelita Bangsa</span>
         </div>
       </div>
@@ -222,7 +230,7 @@ export default function UniversalLoginPage() {
               Pintu Masuk Terpadu
             </h2>
             <p className="text-xs sm:text-sm text-[#544942] leading-relaxed">
-              Autentikasi resmi untuk <strong>SuperAdmin</strong>, <strong>Admin</strong>, <strong>Pimpinan (Dekan &amp; Kaprodi)</strong>, dan <strong>Mahasiswa</strong> Fakultas Hukum UPB.
+              Autentikasi resmi untuk <strong>SuperAdmin</strong>, <strong>Admin</strong>, <strong>Pimpinan (Dekan &amp; Kaprodi)</strong>, <strong>Dosen</strong>, dan <strong>Mahasiswa</strong> Fakultas Hukum UPB.
             </p>
           </div>
 
@@ -257,7 +265,7 @@ export default function UniversalLoginPage() {
               })}
             </div>
             <p className="mt-2 text-[11px] text-[#73655D]">
-              Klik peran <strong>Mahasiswa / Pimpinan / Admin / SuperAdmin</strong> untuk mengisi email &amp; sandi sementara (<code>FhUpb@2026</code>), lalu tekan <strong>Masuk ke Sistem Terpadu</strong>.
+              Klik peran <strong>Mahasiswa / Dosen / Pimpinan / Admin / SuperAdmin</strong> untuk mengisi email &amp; sandi sementara (<code>FhUpb@2026</code>), lalu tekan <strong>Masuk ke Sistem Terpadu</strong>.
             </p>
           </div>
 
@@ -287,17 +295,16 @@ export default function UniversalLoginPage() {
                   Email / Nomor Induk (NIM / NIDN / NIP)
                 </label>
 
-                {/* Smart Role Detection Badge */}
                 {detectedRole !== "unknown" && (
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${
                       detectedRole === "superadmin"
-                        ? "bg-purple-100 text-purple-900 border border-purple-200"
+                        ? "bg-[#710912] text-white border-[#710912]"
                         : detectedRole === "admin"
-                        ? "bg-[#710912]/10 text-[#710912] border border-[#710912]/20"
+                        ? "bg-[#EFE5D2] text-[#710912] border-[#C28D39]/50"
                         : detectedRole === "dosen"
-                        ? "bg-amber-100 text-amber-900 border border-amber-200"
-                        : "bg-blue-100 text-blue-900 border border-blue-200"
+                        ? "bg-amber-50 text-amber-900 border-amber-200"
+                        : "bg-[#FAF7F2] text-[#0D0D0D] border-[#E2D9C8]"
                     }`}
                   >
                     {detectedRole === "superadmin" && <ShieldCheck className="w-3 h-3" />}
@@ -421,10 +428,16 @@ export default function UniversalLoginPage() {
         </div>
       </div>
 
-      {/* Password Recovery Modal */}
       {isHelpOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#E2D9C8]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsHelpOpen(false);
+          }}
+        >
+          <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl border border-[#E2D9C8]">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2 text-[#710912]">
                 <HelpCircle className="w-5 h-5" />
